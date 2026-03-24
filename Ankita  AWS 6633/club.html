@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Clubs - Guru Nanak College</title>
+
+  <!-- ✅ Prevent flash: apply saved theme BEFORE paint -->
+  <script>
+    (function () {
+      const key = "site_theme";
+      const saved = localStorage.getItem(key);
+      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = (saved === "dark" || saved === "light") ? saved : (systemDark ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1152d4",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101622",
+          },
+          fontFamily: { "display": ["Public Sans", "sans-serif"] },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Public Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    /* ✅ Smooth entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ✅ Card glow + lift (works in both light/dark) */
+    .club-card {
+      position: relative;
+      isolation: isolate;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .club-card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius: 1.5rem; /* matches rounded-3xl */
+      background: radial-gradient(600px circle at 20% -10%, rgba(17,82,212,.20), transparent 45%),
+                  radial-gradient(700px circle at 90% 10%, rgba(17,82,212,.14), transparent 55%);
+      opacity: 0;
+      transition: opacity .25s ease;
+      z-index: -1;
+    }
+    .club-card:hover{
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.10);
+      border-color: rgba(17,82,212,.35);
+    }
+    .club-card:hover::before{ opacity: 1; }
+
+    /* ✅ Badge shimmer */
+    .badge-soft {
+      background: linear-gradient(90deg, rgba(17,82,212,.12), rgba(17,82,212,.05));
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-[#111318] dark:text-white transition-colors duration-300">
+
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 bg-white/80 dark:bg-[#0f1524]/80 backdrop-blur-md border-b border-blue-100 dark:border-white/5">
+  <div class="w-full px-6 lg:px-12 h-20 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12">
+        <img src="images/gnc_logo.png" alt="College Logo" class="w-full h-full object-contain">
+      </div>
+      <span class="text-2xl md:text-3xl font-black tracking-tight">CLUBS</span>
+    </div>
+
+    <nav class="hidden lg:flex items-center gap-10">
+      <a class="text-lg font-bold hover:text-primary transition-colors" href="home.html">Home</a>
+      <a class="text-lg font-bold hover:text-primary transition-colors" href="profile.html">Profile</a>
+      <a class="text-lg font-bold text-primary border-b-2 border-primary pb-1" href="club.html">Clubs</a>
+      <a class="text-lg font-bold hover:text-primary transition-colors" href="clubmatch.html">Club-Match</a>
+      <a class="text-lg font-bold hover:text-primary transition-colors" href="events.html">Events</a>
+    </nav>
+
+    <!-- ✅ Theme Toggle (Icon + Label) -->
+    <button id="themeToggleBtn"
+      class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white font-extrabold shadow-lg shadow-blue-600/20
+             hover:bg-blue-700 active:scale-95 transition
+             dark:bg-blue-500 dark:hover:bg-blue-600">
+
+      <span class="material-icons-round text-[18px]" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-12">
+
+  <!-- Hero -->
+  <section class="mb-10">
+    <div class="rounded-3xl overflow-hidden border border-gray-100 dark:border-white/5 bg-white dark:bg-white/5 shadow-sm relative">
+      <div class="absolute inset-0 pointer-events-none opacity-70"
+           style="background: radial-gradient(900px circle at 15% 0%, rgba(17,82,212,.18), transparent 50%),
+                              radial-gradient(900px circle at 85% 20%, rgba(17,82,212,.10), transparent 55%);">
+      </div>
+
+      <div class="relative p-8 md:p-12">
+        <div class="inline-flex items-center gap-3 badge-soft text-primary text-sm font-extrabold mb-4 px-4 py-2 rounded-full border border-primary/15">
+          <img src="images/gnc_logo.png" alt="Logo" class="w-5 h-5 object-contain">
+          <span>Discover Your Passion</span>
+        </div>
+
+        <h1 class="text-3xl md:text-5xl font-black tracking-tight mb-4">
+          Explore Active Clubs Of GuruNanakCollege
+        </h1>
+        <p class="text-gray-600 dark:text-gray-300 text-lg max-w-3xl">
+          Join communities that match your interests — culture, tech, sports, social service, and more.
+          Click any club to view its page and upcoming events.
+        </p>
+
+        <div class="mt-7 flex flex-wrap gap-3">
+          <div class="px-4 py-2 rounded-full bg-primary/10 text-primary font-extrabold text-sm border border-primary/15">20+ Clubs</div>
+          <div class="px-4 py-2 rounded-full bg-primary/10 text-primary font-extrabold text-sm border border-primary/15">100+ Events</div>
+          <div class="px-4 py-2 rounded-full bg-primary/10 text-primary font-extrabold text-sm border border-primary/15">20000+ Students</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search + Filters -->
+  <section class="mb-8">
+    <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+      <div class="flex-1">
+        <label class="sr-only" for="clubSearch">Search clubs</label>
+        <div class="relative">
+          <input id="clubSearch" type="text" placeholder="Search clubs (e.g., NSS, Music, Tech)..."
+            class="w-full pl-14 pr-4 py-4 rounded-2xl bg-white dark:bg-[#0f1524]
+                   border border-gray-200 dark:border-white/10
+                   focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <div class="relative">
+          <select id="categoryFilter"
+            class="px-4 pr-12 py-4 rounded-2xl bg-white dark:bg-[#0f1524]
+                   border border-gray-200 dark:border-white/10
+                   font-bold appearance-none">
+            <option value="ALL">All Categories</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Study">Study</option>
+            <option value="Sports">Sports</option>
+            <option value="Social Service">Social Service</option>
+            <option value="Arts">Arts</option>
+          </select>
+        </div>
+
+        <button id="resetFilters"
+          class="px-5 py-4 rounded-2xl bg-primary text-white font-extrabold hover:scale-105 transition-transform shadow-lg shadow-primary/20">
+          Reset
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clubs Grid -->
+  <section>
+    <div id="clubsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    <p id="clubsStatus" class="mt-6 text-gray-600 dark:text-gray-300">Loading clubs...</p>
+  </section>
+
+</main>
+
+<footer class="bg-gray-100 dark:bg-background-dark/80 pt-10 pb-8 border-t border-gray-200 dark:border-white/5">
+  <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-600 dark:text-gray-300">
+    <p>© 2026 Guru Nanak College Clubs. All Rights Reserved.</p>
+    <div class="flex gap-6">
+      <a class="hover:text-primary transition-colors" href="events.html">Events</a>
+      <a class="hover:text-primary transition-colors" href="club-match.html">Club-Match</a>
+      <a class="hover:text-primary transition-colors" href="profile.html">Profile</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ✅ Clubs data
+  const CLUBS = [
+    { name: "NSS Club", slug: "nss", category: "Social Service", page: "nss.html", logo: "images/nss.jpeg", tagline: "Service Above Self • Community drives & volunteering" },
+    { name: "Music Club", slug: "music", category: "Cultural", page: "music.html", logo: "images/musiclogo.png", tagline: "Concerts • Jam sessions • Vocal & instrumental" },
+    { name: "Tech Club", slug: "tech", category: "Study", page: "tech.html", logo: "images/tech.png", tagline: "Hackathons • Coding • Projects & workshops" },
+    { name: "Drama Club", slug: "drama", category: "Cultural", page: "drama.html", logo: "images/dramalogo.png", tagline: "Stage plays • Skits • Acting & direction" },
+    { name: "Cricket Club", slug: "cricket", category: "Sports", page: "cricket.html", logo: "images/cricket.jpeg", tagline: "Matches • Practice • Team spirit" },
+    { name: "Green Club", slug: "green", category: "Social Service", page: "green.html", logo: "images/green.png", tagline: "Plantation drives • Clean campus • Sustainability" }
+  ];
+
+  const grid = document.getElementById("clubsGrid");
+  const statusEl = document.getElementById("clubsStatus");
+  const searchEl = document.getElementById("clubSearch");
+  const categoryEl = document.getElementById("categoryFilter");
+  const resetEl = document.getElementById("resetFilters");
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function renderClubs(list) {
+    if (!list || list.length === 0) {
+      grid.innerHTML = "";
+      statusEl.style.display = "block";
+      statusEl.textContent = "No clubs match your search.";
+      return;
+    }
+
+    statusEl.style.display = "none";
+
+    grid.innerHTML = list.map((c, idx) => `
+      <article class="club-card group bg-white dark:bg-white/5 rounded-3xl overflow-hidden border border-gray-100 dark:border-white/5 shadow-sm"
+               style="animation: fadeUp .45s ease both; animation-delay: ${idx * 45}ms;">
+        <div class="p-6 flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl overflow-hidden bg-gray-100 dark:bg-white/10 flex items-center justify-center ring-1 ring-black/5 dark:ring-white/10">
+            <img src="${escapeHtml(c.logo)}" alt="${escapeHtml(c.name)} logo"
+                 class="w-full h-full object-cover"
+                 onerror="this.style.display='none'">
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="text-xl font-black truncate">${escapeHtml(c.name)}</h3>
+              <span class="text-[11px] font-extrabold px-2 py-1 rounded-full bg-primary/10 text-primary border border-primary/15">${escapeHtml(c.category)}</span>
+            </div>
+            <p class="text-gray-600 dark:text-gray-300 text-sm mt-1">${escapeHtml(c.tagline)}</p>
+          </div>
+        </div>
+
+        <div class="px-6 pb-6 flex items-center gap-3">
+          <a href="${escapeHtml(c.page)}"
+             class="flex-1 text-center bg-primary text-white font-extrabold px-5 py-3 rounded-2xl hover:scale-105 transition-transform shadow-lg shadow-primary/20">
+            Open Club Page
+          </a>
+
+          <a href="events.html"
+             class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white dark:bg-[#0f1524]
+                    border border-gray-200 dark:border-white/10 font-extrabold hover:border-primary/40 transition-colors">
+            <span class="material-symbols-outlined text-base text-primary">calendar_month</span>
+            Events
+          </a>
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function applyFilters() {
+    const q = (searchEl.value || "").trim().toLowerCase();
+    const cat = categoryEl.value;
+
+    const filtered = CLUBS.filter(c => {
+      const matchText =
+        c.name.toLowerCase().includes(q) ||
+        c.slug.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q);
+
+      const matchCat = (cat === "ALL") ? true : (c.category === cat);
+      return matchText && matchCat;
+    });
+
+    renderClubs(filtered);
+  }
+
+  statusEl.textContent = "Showing active clubs.";
+  renderClubs(CLUBS);
+
+  searchEl.addEventListener("input", applyFilters);
+  categoryEl.addEventListener("change", applyFilters);
+  resetEl.addEventListener("click", () => {
+    searchEl.value = "";
+    categoryEl.value = "ALL";
+    applyFilters();
+  });
+</script>
+
+<!-- ✅ Theme Toggle Script (keeps icon + label, no DOM wipe) -->
+<script>
+(function () {
+  const STORAGE_KEY = "site_theme";
+  const root = document.documentElement;
+
+  const btn = document.getElementById("themeToggleBtn");
+  const icon = document.getElementById("themeIcon");
+  const label = document.getElementById("themeLabel");
+
+  function getSavedTheme() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function saveTheme(theme) {
+    localStorage.setItem(STORAGE_KEY, theme);
+  }
+
+  function updateUI(theme) {
+    if (theme === "dark") {
+      root.classList.add("dark");
+      icon.textContent = "light_mode";   // ☀ Sun
+      label.textContent = "Light Mode";
+    } else {
+      root.classList.remove("dark");
+      icon.textContent = "dark_mode";    // 🌙 Moon
+      label.textContent = "Dark Mode";
+    }
+  }
+
+  // init
+  updateUI(getSavedTheme());
+
+  // click toggle
+  btn.addEventListener("click", function () {
+    const current = root.classList.contains("dark") ? "dark" : "light";
+    const next = current === "dark" ? "light" : "dark";
+    updateUI(next);
+    saveTheme(next);
+  });
+})();
+</script>
+
+</body>
+</html>

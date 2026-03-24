@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club Finder Dashboard</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Material Icons (you were using material-icons-round but not loading it) -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class", // ✅ important for your theme toggle
+      theme: {
+        extend: {
+          colors: { primary: "#137fec", darkBg: "#f8fafc" },
+          fontFamily: { sans: ["Space Grotesk", "sans-serif"] },
+          borderRadius: { custom: "14px" },
+          keyframes: {
+            floaty: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-6px)" } },
+            shimmer: { "0%": { backgroundPosition: "0% 50%" }, "100%": { backgroundPosition: "100% 50%" } },
+            pop: { "0%": { transform: "scale(.96)", opacity: "0" }, "100%": { transform: "scale(1)", opacity: "1" } },
+            slideUp: { "0%": { transform: "translateY(12px)", opacity: "0" }, "100%": { transform: "translateY(0)", opacity: "1" } },
+            wiggle: { "0%,100%": { transform: "rotate(0deg)" }, "25%": { transform: "rotate(-1.5deg)" }, "75%": { transform: "rotate(1.5deg)" } },
+            glowPulse: {
+              "0%,100%": { boxShadow: "0 0 0 rgba(19,127,236,0.0), 0 10px 30px rgba(2,6,23,0.08)" },
+              "50%": { boxShadow: "0 0 28px rgba(19,127,236,0.25), 0 14px 36px rgba(2,6,23,0.12)" }
+            }
+          },
+          animation: {
+            floaty: "floaty 4s ease-in-out infinite",
+            shimmer: "shimmer 6s ease-in-out infinite",
+            pop: "pop .35s ease-out both",
+            slideUp: "slideUp .45s ease-out both",
+            wiggle: "wiggle .6s ease-in-out",
+            glowPulse: "glowPulse 2.4s ease-in-out infinite"
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .soft-glow-blue { box-shadow: 0 0 15px rgba(59, 130, 246, 0.15); border: 2.5px solid #137fec; }
+    .soft-glow-grey { box-shadow: 0 0 10px rgba(0, 0, 0, 0.05); border: 2px solid #e2e8f0; }
+
+    .quiz-step { display: none; }
+    .quiz-step.active { display: block; }
+
+    input[type="text"], select, textarea {
+      border: 2px solid #cbd5e1 !important;
+      border-radius: 10px;
+      width: 100%;
+      padding: 0.75rem;
+      outline: none;
+      transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+      background: #ffffff;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: #137fec !important;
+      box-shadow: 0 0 0 6px rgba(19,127,236,.12);
+      transform: translateY(-1px);
+    }
+
+    input[type="radio"] { width: 1.25rem; height: 1.25rem; color: #137fec; border: 2px solid #cbd5e1; }
+
+    .step-enter { animation: slideUp .45s ease-out both; }
+    .tap { transform: scale(.98); }
+
+    .nav-link { position: relative; padding: 10px 4px; transition: color .2s ease; }
+    .nav-link::after {
+      content: ""; position: absolute; left: 0; bottom: 2px; height: 3px; width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(19,127,236,1), rgba(19,127,236,.35));
+      transition: width .25s ease;
+    }
+    .nav-link:hover::after { width: 100%; }
+    .nav-active::after { width: 100%; }
+
+    .hero-blobs::before, .hero-blobs::after{
+      content:""; position:absolute; width: 520px; height: 520px; border-radius: 9999px;
+      filter: blur(42px); opacity: .35; z-index: 0; pointer-events:none;
+      background: radial-gradient(circle at 30% 30%, rgba(19,127,236,.55), transparent 60%);
+      animation: floaty 6.5s ease-in-out infinite;
+    }
+    .hero-blobs::before { top: -210px; left: -220px; }
+    .hero-blobs::after  { bottom: -240px; right: -220px; animation-duration: 7.5s; opacity:.28; }
+
+    .btn-shine{ position: relative; overflow: hidden; }
+    .btn-shine::before{
+      content:""; position:absolute; top:-60%; left:-40%; width: 60%; height: 220%;
+      transform: rotate(25deg);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+      transition: left .6s ease;
+    }
+    .btn-shine:hover::before{ left: 120%; }
+
+    .lift { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .lift:hover{
+      transform: translateY(-4px);
+      box-shadow: 0 18px 50px rgba(2,6,23,.10);
+      border-color: rgba(19,127,236,.55);
+    }
+
+    .drawer { transform: translateX(110%); transition: transform .25s ease; }
+    .drawer.open { transform: translateX(0); }
+    .backdrop { opacity: 0; pointer-events:none; transition: opacity .2s ease; }
+    .backdrop.show { opacity: 1; pointer-events:auto; }
+
+    .progress-track { background: rgba(15, 23, 42, .06); }
+    .progress-fill { width: 33.33%; transition: width .35s ease; }
+
+    .focus-ring:focus { outline: none; box-shadow: 0 0 0 6px rgba(19,127,236,.14); }
+
+    /* PREMIUM CARD */
+    .premium-card{
+      background: linear-gradient(180deg,#ffffff 0%, #f7fbff 100%);
+      border: 2px solid rgba(19,127,236,0.55);
+      box-shadow: 0 12px 35px rgba(19,127,236,0.22), 0 25px 70px rgba(2,6,23,0.06);
+      transition: box-shadow .25s ease, border-color .25s ease;
+    }
+    .premium-glow{
+      opacity: 1;
+      background:
+        radial-gradient(900px 220px at 50% -60px, rgba(19,127,236,0.40), transparent 60%),
+        radial-gradient(500px 140px at 20% 0px, rgba(19,127,236,0.18), transparent 60%);
+    }
+    .premium-card:hover{
+      border-color: rgba(19,127,236,0.75);
+      box-shadow: 0 16px 45px rgba(19,127,236,0.28), 0 30px 85px rgba(2,6,23,0.08);
+    }
+    .premium-badge{
+      background: linear-gradient(135deg,#137fec,#1d4ed8);
+      color: #fff;
+      border-bottom-left-radius: 14px;
+      box-shadow: 0 10px 22px rgba(19,127,236,0.28);
+    }
+    .premium-btn{
+      background: linear-gradient(135deg,#137fec,#1d4ed8);
+      color: white;
+      box-shadow: 0 10px 24px rgba(19,127,236,0.25);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .premium-btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(19,127,236,0.35);
+      filter: brightness(1.03);
+    }
+
+    /* ✅ Basic dark styling so your toggle actually looks good */
+    .dark body { background: #0b1220; color: #e2e8f0; }
+    .dark header { background: rgba(2,6,23,.75) !important; border-color: rgba(148,163,184,.15) !important; }
+    .dark nav a { color: #e2e8f0; }
+    .dark .hero-blobs { background: rgba(2,6,23,.65) !important; border-color: rgba(148,163,184,.15) !important; }
+    .dark .bg-white { background-color: rgba(2,6,23,.70) !important; }
+    .dark .text-slate-900 { color: #e2e8f0 !important; }
+    .dark .text-slate-800 { color: #e2e8f0 !important; }
+    .dark .text-slate-700 { color: #cbd5e1 !important; }
+    .dark .text-slate-600 { color: #cbd5e1 !important; }
+    .dark .text-slate-500 { color: #94a3b8 !important; }
+    .dark .border-slate-100 { border-color: rgba(148,163,184,.15) !important; }
+    .dark .border-slate-200 { border-color: rgba(148,163,184,.20) !important; }
+    .dark .bg-slate-50 { background-color: rgba(15,23,42,.55) !important; }
+    .dark input[type="text"], .dark textarea, .dark select {
+      background: rgba(2,6,23,.55) !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(148,163,184,.25) !important;
+    }
+  </style>
+</head>
+
+<body class="bg-darkBg text-slate-800 font-sans min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b-2 border-slate-100 h-16 flex items-center">
+    <div class="max-w-7xl mx-auto px-6 w-full flex items-center justify-between gap-4">
+
+      <!-- Left: Brand -->
+      <div class="flex items-center gap-2 min-w-[220px]">
+        <img src="images/gnc_logo.png" alt="Logo" class="w-10 h-10 animate-floaty">
+        <span class="text-3xl font-bold tracking-tight text-slate-900">ClubMatch</span>
+      </div>
+
+      <!-- Center: Nav -->
+      <nav class="hidden md:flex flex-1 justify-center gap-10 font-bold text-lg">
+        <a href="home.html" class="nav-link hover:text-primary">Home</a>
+        <a href="profile.html" class="nav-link hover:text-primary">Profile</a>
+        <a href="club.html" class="nav-link hover:text-primary">Clubs</a>
+        <a href="#" class="nav-link nav-active text-primary">Club-Match</a>
+        <a href="events.html" class="nav-link hover:text-primary">Events</a>
+      </nav>
+
+      <!-- Right: Theme + Mobile -->
+      <div class="flex items-center gap-3">
+        <button id="themeToggleBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white font-extrabold shadow-lg shadow-blue-600/20
+                 hover:bg-blue-700 active:scale-95 transition dark:bg-blue-500 dark:hover:bg-blue-600">
+          <span class="material-icons-round text-[18px]" id="themeIcon">dark_mode</span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+
+        <button id="mobileMenuBtn" type="button"
+          class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-slate-200 hover:border-primary transition-all focus-ring"
+          aria-label="Open menu"
+          onclick="toggleDrawer(true)">
+          <svg class="w-6 h-6 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="backdrop" class="backdrop fixed inset-0 bg-slate-900/40 z-50" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" class="drawer fixed top-0 right-0 h-full w-[82%] max-w-sm bg-white z-50 border-l-2 border-slate-100 p-6">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-2">
+        <img src="images/gnc_logo.png" alt="Logo" class="w-9 h-9">
+        <span class="text-xl font-extrabold text-slate-900">ClubMatch</span>
+      </div>
+      <button type="button" class="w-10 h-10 rounded-xl border-2 border-slate-200 hover:border-primary transition-all" onclick="toggleDrawer(false)" aria-label="Close menu">
+        ✕
+      </button>
+    </div>
+
+    <nav class="flex flex-col gap-3 font-bold text-lg">
+      <a href="home.html" class="px-4 py-3 rounded-xl border-2 border-slate-100 hover:border-primary hover:text-primary transition-all">Home</a>
+      <a href="profile.html" class="px-4 py-3 rounded-xl border-2 border-slate-100 hover:border-primary hover:text-primary transition-all">Profile</a>
+      <a href="club.html" class="px-4 py-3 rounded-xl border-2 border-slate-100 hover:border-primary hover:text-primary transition-all">Clubs</a>
+      <a href="#" class="px-4 py-3 rounded-xl border-2 border-primary text-primary bg-primary/5 transition-all">Club-Match</a>
+      <a href="events.html" class="px-4 py-3 rounded-xl border-2 border-slate-100 hover:border-primary hover:text-primary transition-all">Events</a>
+    </nav>
+
+    <div class="mt-8 p-4 rounded-2xl border-2 border-slate-100 bg-slate-50">
+      <p class="font-extrabold text-slate-900">Quick Tip</p>
+      <p class="text-sm text-slate-600 mt-1 font-semibold">Use “Reset Quiz” to restart with a new vibe ✨</p>
+    </div>
+  </aside>
+
+  <main class="max-w-[1600px] mx-auto px-6 py-8">
+
+    <!-- Hero -->
+    <div class="relative hero-blobs rounded-[22px] border-2 border-slate-100 bg-white overflow-hidden mb-10">
+      <div class="relative z-10 p-8 md:p-10">
+        <div class="flex flex-col lg:flex-row justify-between items-start gap-8">
+
+          <div class="max-w-3xl animate-slideUp">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 border-slate-100 bg-slate-50 text-slate-700 font-bold">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary animate-glowPulse"></span>
+              Personalized Recommendations • Match Score
+            </div>
+            <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 mt-4 leading-[1.05]">Discover Your Perfect Club</h1>
+            <p class="text-xl text-slate-500 font-medium mt-3">
+              Answer a few questions to get personalized club recommendations. Engage in exciting projects, connect with like-minded peers, and grow your skills in a supportive environment.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+              <span class="px-4 py-2 rounded-xl bg-blue-50 text-primary font-bold border-2 border-blue-100">Fast • 3 steps</span>
+              <span class="px-4 py-2 rounded-xl bg-blue-50 text-primary font-bold border-2 border-blue-100">Smart matching</span>
+              <span class="px-4 py-2 rounded-xl bg-blue-50 text-primary font-bold border-2 border-blue-100">No spam</span>
+            </div>
+          </div>
+
+          <!-- Reset card -->
+          <div class="w-full lg:w-[360px] animate-pop">
+            <div class="p-5 rounded-[26px] bg-[radial-gradient(circle_at_20%_0%,rgba(19,127,236,0.14),transparent_55%),radial-gradient(circle_at_90%_30%,rgba(29,78,216,0.10),transparent_55%),linear-gradient(180deg,#f8fbff,#f6f9ff)] border-2 border-slate-100">
+              <div class="bg-white/80 backdrop-blur-xl border-2 border-slate-100 rounded-[22px] p-5 shadow-[0_18px_50px_rgba(2,6,23,0.08)]">
+                <button type="button" onclick="resetQuiz()"
+                  class="w-full py-3.5 rounded-2xl font-extrabold text-white
+                         bg-[linear-gradient(135deg,#137fec,#1d4ed8)]
+                         shadow-[0_10px_24px_rgba(19,127,236,0.30)]
+                         hover:shadow-[0_14px_30px_rgba(19,127,236,0.40)]
+                         hover:brightness-110 active:scale-[0.99]
+                         transition-all duration-200 btn-shine focus-ring">
+                  Reset Quiz
+                </button>
+
+                <p class="mt-3 text-center italic font-semibold text-slate-500">Reset your passion into new dreams ✨</p>
+
+                <div class="mt-4 grid grid-cols-3 gap-3">
+                  <div class="bg-white rounded-2xl border-2 border-slate-100 p-3 text-center shadow-[0_10px_24px_rgba(2,6,23,0.04)] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(2,6,23,0.08)] transition-all">
+                    <div class="text-lg font-extrabold text-slate-900 leading-none">3</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-1">Steps</div>
+                  </div>
+                  <div class="bg-white rounded-2xl border-2 border-slate-100 p-3 text-center shadow-[0_10px_24px_rgba(2,6,23,0.04)] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(2,6,23,0.08)] transition-all">
+                    <div class="text-lg font-extrabold text-slate-900 leading-none">~2m</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-1">Time</div>
+                  </div>
+                  <div class="bg-white rounded-2xl border-2 border-slate-100 p-3 text-center shadow-[0_10px_24px_rgba(2,6,23,0.04)] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(2,6,23,0.08)] transition-all">
+                    <div class="text-lg font-extrabold text-slate-900 leading-none">Top 3</div>
+                    <div class="text-[11px] font-bold text-slate-500 mt-1">Matches</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
+          <div class="bg-white p-6 rounded-custom soft-glow-grey flex items-center gap-4 lift">
+            <div class="w-12 h-12 bg-blue-50 flex items-center justify-center rounded-xl text-primary text-2xl animate-floaty">🏢</div>
+            <div><p class="text-2xl font-extrabold text-slate-900">20+</p><p class="text-sm font-bold text-slate-500">Active Clubs</p></div>
+          </div>
+          <div class="bg-white p-6 rounded-custom soft-glow-grey flex items-center gap-4 lift">
+            <div class="w-12 h-12 bg-blue-50 flex items-center justify-center rounded-xl text-primary text-2xl animate-floaty">👥</div>
+            <div><p class="text-2xl font-extrabold text-slate-900">20,000+</p><p class="text-sm font-bold text-slate-500">Students Joined</p></div>
+          </div>
+          <div class="bg-white p-6 rounded-custom soft-glow-grey flex items-center gap-4 lift">
+            <div class="w-12 h-12 bg-blue-50 flex items-center justify-center rounded-xl text-primary text-2xl animate-floaty">📅</div>
+            <div><p class="text-2xl font-extrabold text-slate-900">100+</p><p class="text-sm font-bold text-slate-500">Events Per Year</p></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Quiz -->
+      <section class="lg:col-span-8 bg-white p-10 rounded-custom soft-glow-blue min-h-[700px] flex flex-col relative">
+        <div class="flex justify-between items-center mb-8 border-b pb-5">
+          <div>
+            <h2 id="step-title" class="text-2xl font-extrabold text-slate-900">Section 1: Interests & Goals</h2>
+            <span id="step-count" class="text-primary font-bold">Step 1 of 3</span>
+          </div>
+          <div class="w-48">
+            <div class="flex justify-between text-xs font-bold mb-1"><span>Progress</span><span id="progressPct">33%</span></div>
+            <div class="progress-track h-2 rounded-full overflow-hidden">
+              <div id="progressFill" class="progress-fill h-full bg-primary" style="width:33%"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="main-quiz-form" class="flex-grow" onsubmit="return false;">
+          <div id="step1" class="quiz-step active space-y-6 step-enter">
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">1. The Goal: What is the #1 thing you want to achieve by joining a club?</label>
+              <input type="text" name="s1_goal" placeholder="e.g. networking, making friends, learning a skill" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">2. The 'Why': When you think of a 'successful' club experience, what does that look like?</label>
+              <textarea name="s1_why" rows="2"></textarea>
+            </div>
+           
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">3. Media Taste: What kind of books, podcasts, or YouTube channels do you consume most?</label>
+              <textarea name="s1_media" rows="2"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">4. Childhood Hobby: What was something you loved doing as a kid that you've stopped doing?</label>
+              <input type="text" name="s1_childhood" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">5. Environment: Where do you feel most "at home"?</label>
+              <input type="text" name="s1_environment" placeholder="e.g. lab, theater, forest, boardroom" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-2">6. The Interest: What is a your hobby and interest?</label>
+              <input type="text" name="s1_anti" />
+            </div>
+          </div>
+
+          <div id="step2" class="quiz-step space-y-6 step-enter">
+            <!-- Questions 1..7 (same as your code) -->
+            <!-- 1 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">1. The Broken Gadget: You find a piece of equipment that isn't working. Do you...</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q1" value="R" class="w-5 h-5 text-primary" /><span>Take it apart (R)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q1" value="I" class="w-5 h-5 text-primary" /><span>Research the theory behind it (I)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q1" value="S" class="w-5 h-5 text-primary" /><span>Brainstorm with friends (S)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q1" value="C" class="w-5 h-5 text-primary" /><span>Organize a plan to replace it (C)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">2. The Club Fair: Which booth are you most likely to stop at first?</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q2" value="R" class="w-5 h-5 text-primary" /><span>Hands-on workshop (R)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q2" value="S" class="w-5 h-5 text-primary" /><span>Community volunteer group (S)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q2" value="E" class="w-5 h-5 text-primary" /><span>Startup incubator (E)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q2" value="A" class="w-5 h-5 text-primary" /><span>Creative studio (A)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">3. The Problem Solver: When faced with a challenge, your instinct is to...</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q3" value="A" class="w-5 h-5 text-primary" /><span>Sketch a creative solution (A)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q3" value="C" class="w-5 h-5 text-primary" /><span>Create a checklist (C)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q3" value="E" class="w-5 h-5 text-primary" /><span>Persuade a team (E)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q3" value="I" class="w-5 h-5 text-primary" /><span>Analyze data deeply (I)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 4 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">4. The Ideal Project: You’d rather be the...</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q4" value="R" class="w-5 h-5 text-primary" /><span>Maker (R)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q4" value="C" class="w-5 h-5 text-primary" /><span>Editor (C)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q4" value="E" class="w-5 h-5 text-primary" /><span>Ambassador (E)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q4" value="A" class="w-5 h-5 text-primary" /><span>Designer (A)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 5 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">5. The Social Role: In a group, you naturally...</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q5" value="S" class="w-5 h-5 text-primary" /><span>Ensure everyone feels included (S)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q5" value="E" class="w-5 h-5 text-primary" /><span>Take charge (E)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q5" value="C" class="w-5 h-5 text-primary" /><span>Keep notes organized (C)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q5" value="I" class="w-5 h-5 text-primary" /><span>Ask deep questions (I)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 6 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">6. The Inspiration: You feel most productive when...</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q6" value="I" class="w-5 h-5 text-primary" /><span>Discovering new info (I)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q6" value="A" class="w-5 h-5 text-primary" /><span>Expressing creativity (A)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q6" value="R" class="w-5 h-5 text-primary" /><span>Using tools outdoors (R)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q6" value="S" class="w-5 h-5 text-primary" /><span>Helping people (S)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 7 -->
+            <div class="p-5 border-2 border-slate-50 rounded-2xl bg-slate-50/50">
+              <p class="font-bold mb-4">7. The Legacy: How do you want people to describe you?</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q7" value="R" class="w-5 h-5 text-primary" /><span>Practical and reliable (R)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q7" value="S" class="w-5 h-5 text-primary" /><span>Helpful and supportive (S)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q7" value="E" class="w-5 h-5 text-primary" /><span>Visionary leader (E)</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-white border-2 rounded-xl cursor-pointer hover:border-primary transition-all">
+                  <input type="radio" name="s2_q7" value="I" class="w-5 h-5 text-primary" /><span>Brilliant problem solver (I)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="step3" class="quiz-step space-y-8 step-enter">
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Energy Capacity</span><span id="val15" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_energy" min="1" max="10" value="5" oninput="paintRange(this,'val15')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Social Battery</span><span id="val16" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_battery" min="1" max="10" value="5" oninput="paintRange(this,'val16')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Ambition vs Play</span><span id="val17" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_ambition" min="1" max="10" value="5" oninput="paintRange(this,'val17')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Commitment Level</span><span id="val18" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_commitment" min="1" max="10" value="5" oninput="paintRange(this,'val18')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Anxiety Levels (Put on the Spot Comfort)</span><span id="val19" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_anxiety" min="1" max="10" value="5" oninput="paintRange(this,'val19')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Belonging (Professional Network ↔ Second Family)</span><span id="val20" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_belonging" min="1" max="10" value="5" oninput="paintRange(this,'val20')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+
+            <div class="p-6 bg-slate-50 rounded-2xl">
+              <div class="flex justify-between font-bold"><span>Mood Requirement (Calm ↔ Exciting)</span><span id="val21" class="text-primary text-xl">5</span></div>
+              <input type="range" name="s3_mood" min="1" max="10" value="5" oninput="paintRange(this,'val21')" class="w-full mt-4 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-primary">
+            </div>
+          </div>
+        </form>
+
+        <div class="flex gap-4 mt-10">
+          <button id="prevBtn" type="button" onclick="navigate(-1)" class="hidden flex-1 py-4 bg-slate-100 text-slate-600 font-bold rounded-2xl border-2">
+            Back
+          </button>
+
+          <button id="nextBtn" type="button" onclick="navigate(1)" class="flex-[2] py-4 bg-primary text-white font-bold rounded-2xl shadow-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
+            <span id="next-text">Next Section</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Matches -->
+      <aside class="lg:col-span-4 space-y-6">
+        <h3 class="text-2xl font-extrabold">Top Matches</h3>
+
+        <div class="premium-card relative p-6 rounded-custom cursor-pointer overflow-hidden">
+          <div class="absolute inset-0 premium-glow pointer-events-none"></div>
+          <div class="absolute top-0 right-0 premium-badge px-4 py-1 font-bold text-xs">😎</div>
+
+          <h4 class="text-xl font-extrabold text-slate-900 relative z-10">NSS Club</h4>
+          <p class="text-sm text-slate-500 mt-2 relative z-10">club recommended for you based on your Honesty.</p>
+
+          <button type="button" class="mt-5 w-full py-3 rounded-xl font-bold premium-btn relative z-10">
+            😊Your-club😊
+          </button>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[999] hidden">
+    <div id="toastInner" class="px-6 py-3 bg-white border-2 border-primary rounded-full shadow-2xl font-bold text-slate-800 animate-pop">
+      ✨ <span id="toastText">Message</span>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const sectionTitles = ["Section 1: Interests & Goals", "Section 2: Psychology Profile", "Section 3: Emotional & State"];
+    const INVOKE_URL = "https://rcm8xuvp4f.execute-api.us-east-1.amazonaws.com/recommend";
+
+    async function getRecommendations() {
+      const form = document.getElementById("main-quiz-form");
+      const formData = new FormData(form);
+
+      const riasecAnswers = [];
+      for (let i = 1; i <= 7; i++) {
+        const val = formData.get(`s2_q${i}`);
+        if (val) riasecAnswers.push(val);
+      }
+
+      const payload = {
+        section2: riasecAnswers,
+        section3: {
+          social_battery: formData.get("s3_battery"),
+          energy: formData.get("s3_energy"),
+          ambition: formData.get("s3_ambition"),
+          commitment: formData.get("s3_commitment"),
+          anxiety: formData.get("s3_anxiety"),
+          belonging: formData.get("s3_belonging"),
+          mood: formData.get("s3_mood"),
+        },
+      };
+
+      showToast("Analyzing your personality... ✨");
+
+      try {
+        const response = await fetch(INVOKE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await response.json();
+
+        const clubs = result.body
+          ? (typeof result.body === "string" ? JSON.parse(result.body) : result.body)
+          : result;
+
+        displayClubs(clubs);
+        showToast("Matches Found!");
+      } catch (error) {
+        console.error("Error:", error);
+        showToast("Connection Error. Check CORS.");
+      }
+    }
+
+    function displayClubs(clubs) {
+      const aside = document.querySelector("aside.lg\\:col-span-4");
+      aside.innerHTML = '<h3 class="text-2xl font-extrabold mb-6">Top Matches</h3>';
+
+      if (!clubs || clubs.length === 0) {
+        aside.innerHTML += '<p class="text-slate-400 italic">No clubs found matching your profile.</p>';
+        return;
+      }
+
+      clubs.forEach((club, index) => {
+  const matchPercent = 95 - index * 5;
+
+  aside.innerHTML += `
+    <div class="premium-card relative p-6 rounded-custom cursor-pointer overflow-hidden mb-4 animate-pop"
+         style="animation-delay:${index * 0.1}s">
+      <div class="absolute inset-0 premium-glow pointer-events-none"></div>
+
+      <div class="absolute top-0 right-0 premium-badge px-4 py-1 font-bold text-xs">
+        ${matchPercent}% Match
+      </div>
+
+      <h4 class="text-xl font-extrabold text-slate-900 relative z-10">${club.name}</h4>
+      <p class="text-sm text-slate-500 mt-2 relative z-10">
+        Based on your ${club.score} compatibility points.
+      </p>
+
+      <button type="button" class="mt-5 w-full py-3 rounded-xl font-bold premium-btn relative z-10">
+        😊Your-Club😊
+      </button>
+    </div>
+  `;
+});
+    }
+
+    function navigate(direction) {
+      if (currentStep === 3 && direction === 1) {
+        getRecommendations();
+        return;
+      }
+
+      document.getElementById(`step${currentStep}`).classList.remove("active");
+      currentStep += direction;
+      if (currentStep < 1) currentStep = 1;
+      if (currentStep > 3) currentStep = 3;
+
+      document.getElementById(`step${currentStep}`).classList.add("active");
+      document.getElementById("step-title").innerText = sectionTitles[currentStep - 1];
+      document.getElementById("step-count").innerText = `Step ${currentStep} of 3`;
+      document.getElementById("prevBtn").classList.toggle("hidden", currentStep === 1);
+
+      const nextText = document.querySelector("#nextBtn span");
+      if (currentStep === 3) {
+        nextText.innerText = "Get Recommendation";
+        document.getElementById("nextBtn").classList.add("bg-green-600");
+      } else {
+        nextText.innerText = "Next Section";
+        document.getElementById("nextBtn").classList.remove("bg-green-600");
+      }
+
+      setProgress(currentStep);
+    }
+
+    function setProgress(step) {
+      const pct = Math.round((step / 3) * 100);
+      const pctEl = document.getElementById("progressPct");
+      const fillEl = document.getElementById("progressFill");
+      if (pctEl) pctEl.innerText = pct + "%";
+      if (fillEl) fillEl.style.width = pct + "%";
+    }
+
+    function paintRange(el, valueId) {
+      const val = Number(el.value);
+      document.getElementById(valueId).innerText = val;
+      const pct = ((val - 1) * 100) / 9;
+      el.style.background = `linear-gradient(to right, #137fec 0%, #137fec ${pct}%, #e2e8f0 ${pct}%, #e2e8f0 100%)`;
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("backdrop").classList.toggle("show", open);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").innerText = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    function resetQuiz() {
+      document.getElementById("main-quiz-form").reset();
+      location.reload();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const sliders = [
+        ["s3_energy", "val15"], ["s3_battery", "val16"], ["s3_ambition", "val17"],
+        ["s3_commitment", "val18"], ["s3_anxiety", "val19"], ["s3_belonging", "val20"], ["s3_mood", "val21"]
+      ];
+      sliders.forEach(([name, valId]) => {
+        const el = document.querySelector(`input[name="${name}"]`);
+        if (el) paintRange(el, valId);
+      });
+      setProgress(1);
+    });
+  </script>
+
+  <!-- ✅ Dark Theme Script -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "site_theme";
+      const root = document.documentElement;
+
+      const btn = document.getElementById("themeToggleBtn");
+      const icon = document.getElementById("themeIcon");
+      const label = document.getElementById("themeLabel");
+
+      function getSavedTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function saveTheme(theme) {
+        localStorage.setItem(STORAGE_KEY, theme);
+      }
+
+      function updateUI(theme) {
+        if (theme === "dark") {
+          root.classList.add("dark");
+          icon.textContent = "light_mode";
+          label.textContent = "Light Mode";
+        } else {
+          root.classList.remove("dark");
+          icon.textContent = "dark_mode";
+          label.textContent = "Dark Mode";
+        }
+      }
+
+      updateUI(getSavedTheme());
+
+      btn.addEventListener("click", function () {
+        const current = root.classList.contains("dark") ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        updateUI(next);
+        saveTheme(next);
+      });
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>ClubMatch • Membership Form</title>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <script>
+    tailwind = window.tailwind || {};
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { primary: '#137fec', darkBg: '#f8fafc' },
+          fontFamily: { sans: ['Space Grotesk', 'sans-serif'] },
+          borderRadius: { custom: '14px' },
+          keyframes: {
+            floaty: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
+            pop: { '0%': { transform: 'scale(.96)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+            slideUp: { '0%': { transform: 'translateY(12px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+            glowPulse: {
+              '0%,100%': { boxShadow: '0 0 0 rgba(19,127,236,0.0), 0 10px 30px rgba(2,6,23,0.08)' },
+              '50%': { boxShadow: '0 0 28px rgba(19,127,236,0.22), 0 14px 36px rgba(2,6,23,0.12)' }
+            }
+          },
+          animation: {
+            floaty: 'floaty 4s ease-in-out infinite',
+            pop: 'pop .35s ease-out both',
+            slideUp: 'slideUp .45s ease-out both',
+            glowPulse: 'glowPulse 2.4s ease-in-out infinite'
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <style>
+    .soft-glow-blue { box-shadow: 0 0 15px rgba(59,130,246,0.15); border: 2.5px solid #137fec; }
+    input, select, textarea {
+      border: 2px solid #cbd5e1 !important;
+      border-radius: 12px;
+      width: 100%;
+      padding: 0.85rem 0.9rem;
+      outline: none;
+      transition: all .2s ease;
+      background: #ffffff;
+      font-weight: 600;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #137fec !important;
+      box-shadow: 0 0 0 6px rgba(19,127,236,.12);
+      transform: translateY(-1px);
+    }
+    .hero-blobs::before, .hero-blobs::after {
+      content:""; position:absolute; width: 520px; height: 520px; border-radius: 9999px;
+      filter: blur(42px); opacity: .35; z-index: 0; pointer-events:none;
+      background: radial-gradient(circle at 30% 30%, rgba(19,127,236,.55), transparent 60%);
+      animation: floaty 6.5s ease-in-out infinite;
+    }
+    .hero-blobs::before { top: -210px; left: -220px; }
+    .hero-blobs::after { bottom: -240px; right: -220px; animation-duration: 7.5s; }
+    .btn-shine { position: relative; overflow: hidden; }
+    .btn-shine::before {
+      content:""; position:absolute; top:-60%; left:-40%; width: 60%; height: 220%;
+      transform: rotate(25deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+      transition: left .6s ease;
+    }
+    .btn-shine:hover::before { left: 120%; }
+    .lift { transition: all .25s ease; }
+    .lift:hover { transform: translateY(-4px); box-shadow: 0 18px 50px rgba(2,6,23,.10); }
+  </style>
+</head>
+
+<body class="bg-darkBg text-slate-800 font-sans min-h-screen">
+
+  <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b-2 border-slate-100 h-16 flex items-center px-6">
+    <div class="max-w-7xl mx-auto w-full flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-3xl font-bold tracking-tight text-slate-900">MemberShip-Form</span>
+      </div>
+     <nav class="md:flex items-center gap-10 font-bold text-lg">
+
+       <a href="profile.html" 
+     class="px-5 py-2 rounded-xl border-2 border-primary bg-primary text-black hover:bg-blue-600 transition-all duration-300">
+    Profile
+  </a>
+
+  <a href="club.html" 
+     class="px-5 py-2 rounded-xl border-2 border-primary bg-primary text-black hover:bg-blue-600 transition-all duration-300">
+    Back to Clubs
+  </a>
+
+
+
+</nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-10">
+
+    <div class="relative hero-blobs rounded-[22px] border-2 border-slate-100 bg-white overflow-hidden mb-10">
+      <div class="relative z-10 p-8 md:p-10 animate-slideUp">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900">Club Membership Form</h1>
+        <p class="text-lg text-slate-500 font-semibold mt-2">Enter your details to join your preferred club.</p>
+      </div>
+    </div>
+
+    <section class="bg-white rounded-custom soft-glow-blue p-8 md:p-10 lift">
+      <form id="memberForm" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <div class="md:col-span-2">
+            <label class="block font-extrabold text-slate-800 mb-2">Club Name</label>
+            <input id="clubName" type="text" placeholder="e.g., NSS Club" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Full Name</label>
+            <input id="fullName" type="text" placeholder="Your name" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Email</label>
+            <input id="email" type="email" placeholder="you@example.com" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Father's Name</label>
+            <input id="fatherName" type="text" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Mother's Name</label>
+            <input id="motherName" type="text" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Age</label>
+            <input id="age" type="number" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Gender</label>
+            <select id="gender" required>
+              <option value="">Select...</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Department</label>
+            <select id="dept" required>
+              <option value="">Select Department</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="Mechanical">Mechanical</option>
+              <option value="Civil">Civil</option>
+              <option value="Electrical">Electrical</option>
+              <option value="BBA">BBA</option>
+              <option value="BCA">BCA</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Phone</label>
+            <input id="phone" type="tel" required />
+          </div>
+
+          <div>
+            <label class="block font-extrabold text-slate-800 mb-2">Blood Group</label>
+            <select id="blood" required>
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block font-extrabold text-slate-800 mb-2">Address</label>
+            <textarea id="address" rows="3" required></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+  <button type="reset" class="px-8 py-3 rounded-2xl border-2 border-slate-200 font-extrabold hover:bg-slate-50 transition-all">
+    Reset
+  </button>
+
+  <button id="submitBtn" type="submit"
+          class="flex-1 py-3.5 rounded-2xl font-extrabold text-blue bg-primary shadow-lg transition-all btn-shine">
+    Submit Membership
+  </button>
+</div>
+      </form>
+    </section>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[999] hidden">
+      <div class="px-6 py-3 rounded-2xl bg-white shadow-2xl border border-slate-100 font-bold flex items-center gap-3">
+        <span id="toastIcon">✨</span>
+        <span id="toastText">Message</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+   const form = document.getElementById("memberForm");
+const submitBtn = document.getElementById("submitBtn");
+
+// Ensure the button is enabled and text is black on load
+submitBtn.innerText = "Submit Membership"; 
+submitBtn.disabled = false;
+submitBtn.style.opacity = "1"; // Force 100% visibility
+    const API_URL = "https://6curcel9v0.execute-api.us-east-1.amazonaws.com/member";
+
+    function showToast(msg, icon = "✨") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").innerText = msg;
+      document.getElementById("toastIcon").innerText = icon;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        id: document.getElementById("email").value || Date.now().toString(),
+        clubName: document.getElementById("clubName").value,
+        email: document.getElementById("email").value,
+        fullName: document.getElementById("fullName").value,
+        fatherName: document.getElementById("fatherName").value,
+        motherName: document.getElementById("motherName").value,
+        age: document.getElementById("age").value,
+        gender: document.getElementById("gender").value,
+        department: document.getElementById("dept").value,
+        phoneNo: document.getElementById("phone").value,
+        bloodGroup: document.getElementById("blood").value,
+        address: document.getElementById("address").value,
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        submitBtn.innerText = "Sending...";
+        submitBtn.disabled = true;
+
+        const res = await fetch(API_URL, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+      if (res.ok) {
+  showToast("Sent to Table! ✅", "🚀");
+
+  // ✅ EXTRA (does NOT affect DynamoDB): save clubName + department for profile page
+  
+
+  form.reset();
+} else {
+  showToast("Error saving data", "❌");
+}
+      } catch (err) {
+        showToast("Connection Error", "❌");
+      } 
+      finally {
+    // Restores the button to the black-text state
+    submitBtn.innerText = "Submit Membership";
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = "1";
+    submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
+}
+    });
+  </script>
+
+</body>
+
+</html>

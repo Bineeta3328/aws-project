@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html class="" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Rainbow Student Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "brand-navy": "#1a365d",
+            "brand-gold": "#ecc94b",
+            "reg-red": "#1a365d",
+            "reg-orange": "#ecc94b",
+            "reg-yellow": "#ecc94b",
+            "reg-green": "#ecc94b",
+            "reg-blue": "#1a365d",
+            "reg-indigo": "#1a365d",
+            "reg-violet": "#1a365d",
+            "background-dark": "#0f172a",
+          },
+          fontFamily: { display: ["Plus Jakarta Sans", "sans-serif"] },
+          borderRadius: { DEFAULT: "0.75rem" },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body{
+      font-family:'Plus Jakarta Sans',sans-serif;
+      min-height:100vh;
+      overflow-x:hidden;
+      background-color:#f1f5f9;
+      color:#1e293b;
+    }
+    html.dark body{
+      background-color:#0b1220;
+      color:#e5e7eb;
+    }
+
+    .glass-panel{
+      background:rgba(255,255,255,.72);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      border:1px solid rgba(37,99,235,.12);
+      box-shadow:0 10px 15px -3px rgba(0,0,0,.05);
+    }
+    html.dark .glass-panel{
+      background:rgba(15,23,42,.55);
+      border:1px solid rgba(59,130,246,.20);
+      box-shadow:0 14px 24px -10px rgba(0,0,0,.35);
+    }
+
+    .rainbow-border{ position:relative; border:1px solid transparent; background-clip:padding-box; }
+    .rainbow-border::after{
+      content:'';
+      position:absolute; inset:-1px;
+      background:linear-gradient(to right,#2563eb,#3b82f6);
+      z-index:-1;
+      border-radius:inherit;
+    }
+
+    .rainbow-gradient-bg{ background:linear-gradient(135deg,#2563eb,#3b82f6); }
+
+    .hide-scrollbar::-webkit-scrollbar{ display:none; }
+    .hide-scrollbar{ -ms-overflow-style:none; scrollbar-width:none; }
+
+    #main-nav{ transform:translateY(-100%); transition:transform .5s cubic-bezier(.4,0,.2,1); }
+    #main-nav.show{ transform:translateY(0); }
+
+    .glow-blue{ background:radial-gradient(circle, rgba(37,99,235,.05) 0%, transparent 70%); }
+    html.dark .glow-blue{ background:radial-gradient(circle, rgba(59,130,246,.10) 0%, transparent 70%); }
+
+    .premium-card{
+      position:relative;
+      isolation:isolate;
+      border:1px solid rgba(37,99,235,.18);
+      box-shadow:
+        0 12px 28px rgba(37,99,235,.10),
+        0 8px 14px rgba(15,23,42,.05);
+      transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .premium-card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius:inherit;
+      background:
+        radial-gradient(720px circle at 10% -10%, rgba(37,99,235,.20), transparent 45%),
+        radial-gradient(720px circle at 90% 10%, rgba(59,130,246,.12), transparent 55%);
+      opacity:1;
+      z-index:-1;
+    }
+    .premium-card:hover{
+      transform:translateY(-1px);
+      border-color:rgba(37,99,235,.32);
+      box-shadow:
+        0 14px 34px rgba(37,99,235,.14),
+        0 10px 16px rgba(15,23,42,.06);
+    }
+
+    /* ✅ Registered Events: full visible cards + smooth horizontal scroll */
+    #registeredEventsRow,
+    #historyEventsRow{
+      -webkit-overflow-scrolling: touch;
+      scroll-padding-left: 0.5rem;
+    }
+    #registeredEventsRow > div,
+    #historyEventsRow > div{
+      scroll-snap-align: start;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background Ambient Glows -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-40 -right-40 w-[560px] h-[560px] glow-blue rounded-full blur-[95px]"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] glow-blue rounded-full blur-[110px]"></div>
+    <div class="absolute -bottom-40 -left-40 w-[560px] h-[560px] glow-blue rounded-full blur-[100px]"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <nav class="sticky top-0 z-[60] bg-white/70 dark:bg-slate-900/55 backdrop-blur-xl border-b border-blue-100 dark:border-blue-500/20 px-5 py-3.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-6">
+      <!-- LEFT -->
+      <div class="flex items-center gap-6">
+        <button class="w-11 h-11 flex flex-col items-center justify-center gap-1.5 glass-panel rounded-2xl hover:bg-blue-50 dark:hover:bg-white/5 transition-all active:scale-95" onclick="toggleNav()">
+          <div class="w-6 h-0.5 bg-blue-600 rounded-full"></div>
+          <div class="w-6 h-0.5 bg-blue-400 rounded-full"></div>
+          <div class="w-6 h-0.5 bg-blue-600 rounded-full"></div>
+        </button>
+
+        <div class="flex items-center gap-5">
+          <div class="relative p-1 rainbow-gradient-bg rounded-full">
+            <div class="bg-white dark:bg-slate-900 rounded-full p-0.5">
+              <img alt="Alex Johnson" class="w-12 h-12 rounded-full object-cover"
+                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5GSzxdwBDQKPCf8K4iQQU--UvOSyhZA_szKabygC9_LYC-P_VtxFUDNcAmAWCOAVs84m3P3gSASrLRk2usZ3o2j3bvYlQeK5SFkZXBahW9Rd3-owhj1ZwneEX1xAV4k0M5rOjkTKxp6gqT7Pm_4KeROVDBZKBf089O8tQbWD6iDP_eTz1zalosnshS0YTlNxA69quzptW9vaVFK8KGGDNTJv8tJ2KHjIqsAXu8ana9ct2oYH9AN3QA7YJgt19wtSNVkcldE9MpCfK"/>
+            </div>
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-white dark:border-slate-900 shadow-lg"></span>
+          </div>
+
+          <div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-300/70 font-black uppercase tracking-widest">Student Portal</p>
+            <h1 class="text-xl md:text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 flex items-center gap-2">
+              Ankita Gupta <span class="material-icons-round text-blue-600 text-lg">verified</span>
+            </h1>
+
+            <div class="mt-1.5 flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-blue-100 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/25 text-blue-700 dark:text-blue-200">Leadership</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-blue-100 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/25 text-blue-700 dark:text-blue-200">Teamwork</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-blue-100 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/25 text-blue-700 dark:text-blue-200">Tech</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-blue-100 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/25 text-blue-700 dark:text-blue-200">Social</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theme init -->
+      <script>
+        (function () {
+          const key = "site_theme";
+          const saved = localStorage.getItem(key);
+          const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const theme = (saved === "dark" || saved === "light") ? saved : (systemDark ? "dark" : "light");
+          if (theme === "dark") document.documentElement.classList.add("dark");
+        })();
+      </script>
+
+      <!-- RIGHT -->
+      <button id="themeToggleBtn"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white font-extrabold shadow-lg shadow-blue-600/20
+               hover:bg-blue-700 active:scale-95 transition
+               dark:bg-blue-500 dark:hover:bg-blue-600">
+        <span class="material-icons-round text-[18px]" id="themeIcon">dark_mode</span>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Slide Down Nav -->
+  <header class="fixed top-[74px] left-0 right-0 z-50 border-b border-blue-100 dark:border-blue-500/20 bg-white/95 dark:bg-slate-900/85 backdrop-blur-3xl" id="main-nav">
+    <div class="max-w-7xl mx-auto px-6 py-6">
+      <h2 class="text-[10px] font-black tracking-[0.28em] text-blue-600 uppercase mb-4">Quick Navigation</h2>
+      <nav class="hidden lg:flex items-center gap-8">
+        <a class="text-lg font-bold hover:text-blue-600 transition-colors dark:text-slate-100 dark:hover:text-blue-300" href="home.html">Home</a>
+        <a href="profile.html" class="text-lg font-bold text-blue-600 dark:text-blue-300 border-b-2 border-blue-600 dark:border-blue-300 pb-1">Profile</a>
+        <a class="text-lg font-bold hover:text-blue-600 transition-colors dark:text-slate-100 dark:hover:text-blue-300" href="club.html">Clubs</a>
+        <a class="text-lg font-bold hover:text-blue-600 transition-colors dark:text-slate-100 dark:hover:text-blue-300" href="clubmatch.html">Club-Match</a>
+        <a class="text-lg font-bold hover:text-blue-600 transition-colors dark:text-slate-100 dark:hover:text-blue-300" href="events.html">Events</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="w-full max-w-7xl mx-auto px-6 py-8 pb-20">
+    <!-- Top Stats Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="glass-panel premium-card rounded-[1.6rem] p-4 relative overflow-hidden border-l-4 border-blue-600">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-blue-100 dark:bg-blue-500/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
+        <div class="flex items-center justify-between relative z-10">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-500/10 flex items-center justify-center">
+              <span class="material-icons-round text-blue-600 dark:text-blue-300 text-[20px]">event_available</span>
+            </div>
+            <p class="font-black text-sm tracking-tight text-slate-900 dark:text-slate-100">Events Attended</p>
+          </div>
+          <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-200 text-[9px] font-black rounded-full uppercase tracking-tighter">+12% Monthly</span>
+        </div>
+        <div id="eventsAttendedValue" class="mt-5 text-5xl font-black tracking-tighter text-blue-600 dark:text-blue-300">0</div>
+      </div>
+
+      <div class="glass-panel premium-card rounded-[1.6rem] p-4 relative overflow-hidden border-l-4 border-blue-400">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 dark:bg-blue-500/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
+        <div class="flex items-center justify-between relative z-10">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center">
+              <span class="material-icons-round text-blue-500 dark:text-blue-200 text-[20px]">stars</span>
+            </div>
+            <p class="font-black text-sm tracking-tight text-slate-900 dark:text-slate-100">Club Points</p>
+          </div>
+          <span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-500 dark:text-blue-200 text-[9px] font-black rounded-full uppercase tracking-tighter">Global Top 5%</span>
+        </div>
+        <div id="clubPointsValue" class="mt-5 text-5xl font-black tracking-tighter text-blue-500 dark:text-blue-200">0</div>
+      </div>
+    </section>
+
+    <!-- My Clubs -->
+ <section class="mt-12">
+  <h2 class="text-xl md:text-2xl font-black tracking-tight mb-5 flex items-center gap-3 dark:text-slate-100">
+    <span class="w-2 h-6 bg-blue-400 rounded-full"></span> My Clubs
+  </h2>
+
+  <div id="myClubsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    </div>
+</section>
+
+    <!-- Registered Events (✅ scroll fixed) -->
+    <section class="mt-12">
+      <h2 class="text-xl md:text-2xl font-black tracking-tight mb-5 flex items-center gap-3 dark:text-slate-100">
+        <span class="w-2 h-6 bg-blue-600 rounded-full"></span> Registered Events
+      </h2>
+
+      <!-- ✅ UPDATED: scroll-smooth + snap + no vertical cut -->
+      <div id="registeredEventsRow"
+           class="flex gap-5 overflow-x-auto overflow-y-hidden hide-scrollbar pb-6 -mx-2 px-2
+                  snap-x snap-mandatory scroll-smooth">
+      </div>
+
+      <p id="registeredEventsEmpty" class="text-sm text-slate-500 dark:text-slate-300/70 font-bold mt-2 hidden">
+        No registered events yet. Go to Events and register ✅
+      </p>
+    </section>
+
+    <!-- History (also scrollable) -->
+    <section class="mt-12">
+      <h2 class="text-xl md:text-2xl font-black tracking-tight mb-5 flex items-center gap-3 dark:text-slate-100">
+        <span class="w-2 h-6 bg-blue-300 rounded-full"></span> History
+      </h2>
+
+      <div id="historyEventsRow"
+           class="flex gap-5 overflow-x-auto overflow-y-hidden hide-scrollbar pb-6 -mx-2 px-2
+                  snap-x snap-mandatory scroll-smooth">
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ===============================
+       1) TOGGLE MENU (main-nav)
+       =============================== */
+    function toggleNav() {
+      const nav = document.getElementById("main-nav");
+      if (!nav) return;
+      nav.classList.toggle("show");
+    }
+
+    window.addEventListener("scroll", () => {
+      const nav = document.getElementById("main-nav");
+      if (nav && nav.classList.contains("show")) nav.classList.remove("show");
+    });
+
+    document.addEventListener("click", (e) => {
+      const nav = document.getElementById("main-nav");
+      if (!nav) return;
+
+      const navButton = e.target.closest("button[onclick='toggleNav()']");
+      const insideNav = e.target.closest("#main-nav");
+
+      if (!navButton && !insideNav && nav.classList.contains("show")) {
+        nav.classList.remove("show");
+      }
+    });
+
+    /* ===============================
+       2) THEME TOGGLE
+       =============================== */
+    (function () {
+      const STORAGE_KEY = "site_theme";
+      const root = document.documentElement;
+      const btn = document.getElementById("themeToggleBtn");
+      const label = document.getElementById("themeLabel");
+      const icon = document.getElementById("themeIcon");
+
+      function getSavedTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        root.classList.toggle("dark", isDark);
+        if (label) label.textContent = isDark ? "Light Mode" : "Dark Mode";
+        if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+      }
+
+      applyTheme(getSavedTheme());
+
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const next = root.classList.contains("dark") ? "light" : "dark";
+          applyTheme(next);
+          localStorage.setItem(STORAGE_KEY, next);
+        });
+      }
+    })();
+
+    /* ===============================
+       3) STATS + EVENTS (PERSISTENT HISTORY)
+       localStorage keys:
+         - eventsAttended
+         - clubPoints
+         - registeredEvents (array)
+         - historyEvents (array) ✅ persistent
+       =============================== */
+
+    function safeText(v) {
+      return (v ?? "")
+        .toString()
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // ✅ Supports both: "2026-02-20" AND "20 feb 2026"
+    function parseEventDate(dateStr) {
+      if (!dateStr) return null;
+      const s = dateStr.trim();
+
+      // YYYY-MM-DD
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+
+      // "20 feb 2026"
+      const parts = s.toLowerCase().split(/\s+/);
+      if (parts.length === 3) {
+        const day = parseInt(parts[0], 10);
+        const mon = parts[1];
+        const year = parseInt(parts[2], 10);
+
+        const months = {
+          jan: 0, january: 0,
+          feb: 1, february: 1,
+          mar: 2, march: 2,
+          apr: 3, april: 3,
+          may: 4,
+          jun: 5, june: 5,
+          jul: 6, july: 6,
+          aug: 7, august: 7,
+          sep: 8, sept: 8, september: 8,
+          oct: 9, october: 9,
+          nov: 10, november: 10,
+          dec: 11, december: 11
+        };
+
+        if (!day || !year || !(mon in months)) return null;
+        const dt = new Date(year, months[mon], day);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+
+      return null;
+    }
+
+    function startOfToday() {
+      const t = new Date();
+      t.setHours(0, 0, 0, 0);
+      return t;
+    }
+
+    function niceDate(dateStr) {
+      const d = parseEventDate(dateStr);
+      if (!d) return safeText(dateStr || "—");
+      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function daysLeftLabel(dateStr) {
+      const d = parseEventDate(dateStr);
+      if (!d) return "Registered";
+
+      const today = startOfToday();
+      const eventDay = new Date(d);
+      eventDay.setHours(0,0,0,0);
+
+      const diff = Math.round((eventDay - today) / (1000 * 60 * 60 * 24));
+      if (diff > 1) return `In ${diff} Days`;
+      if (diff === 1) return "Tomorrow";
+      if (diff === 0) return "Today";
+      return "Past";
+    }
+
+    function updateStats() {
+      const eventsEl = document.getElementById("eventsAttendedValue");
+      const pointsEl = document.getElementById("clubPointsValue");
+
+      const events = parseInt(localStorage.getItem("eventsAttended") || "0", 10);
+      const points = parseInt(localStorage.getItem("clubPoints") || "0", 10);
+
+      if (eventsEl) eventsEl.textContent = String(events);
+      if (pointsEl) pointsEl.textContent = String(points);
+    }
+
+    // ✅ Stable key (avoid duplicates in history)
+    function eventKey(ev) {
+      const t = (ev.title || "").toLowerCase().trim();
+      const d = (ev.date || "").toLowerCase().trim();
+      const c = (ev.club || "").toLowerCase().trim();
+      const i = (ev.img || "").toLowerCase().trim();
+      return `${t}__${d}__${c}__${i}`;
+    }
+
+    function eventCardHTML(ev, badgeText, isHistory) {
+      const title = safeText(ev.title || "Event");
+      const img = safeText(ev.img || "https://via.placeholder.com/640x360?text=Event");
+      const dateText = safeText(niceDate(ev.date));
+      const club = safeText((ev.club || "club").toUpperCase());
+      const cat = safeText(ev.category || "General");
+      const badge = safeText(badgeText);
+
+      return `
+        <div class="min-w-[260px] glass-panel premium-card rounded-[1.6rem] overflow-hidden group border border-transparent">
+          <div class="relative h-36">
+            <img alt="${title}"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                 src="${img}"
+                 onerror="this.src='https://via.placeholder.com/640x360?text=Poster+Unavailable'"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-background-dark/80 to-transparent"></div>
+
+            <span class="absolute top-3 left-3 ${isHistory ? "bg-white/10 border border-white/20 backdrop-blur-md" : "rainbow-gradient-bg"} text-white text-[9px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-widest shadow-lg shadow-blue-600/20">
+              ${badge}
+            </span>
+
+            <span class="absolute top-3 right-3 bg-white/10 border border-white/15 text-white text-[9px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest backdrop-blur-md">
+              ${club}
+            </span>
+          </div>
+
+          <div class="p-4 bg-white/60 dark:bg-slate-900/40">
+            <h3 class="text-base font-black leading-tight text-slate-900 dark:text-slate-100">${title}</h3>
+
+            <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-300/70 font-bold flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-500/10 text-blue-700 dark:text-blue-200 font-black uppercase tracking-widest text-[9px]">
+                ${cat}
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-slate-700 dark:text-white font-black uppercase tracking-widest text-[9px]">
+                ${dateText}
+              </span>
+            </p>
+
+            <div class="mt-3 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 dark:text-slate-300/70 flex items-center font-bold">
+                <span class="material-icons-round text-blue-600 dark:text-blue-300 text-[18px]">event</span>
+                ${isHistory ? "Completed" : "Registered"}
+              </span>
+
+              ${isHistory ? "" : `
+                <a href="reg.html"
+                   class="px-3.5 py-2 bg-brand-navy text-white text-[10px] font-black rounded-2xl shadow-lg shadow-brand-navy/15 hover:brightness-110 active:scale-95 transition">
+                  View
+                </a>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRegisteredAndHistory() {
+      const regRow = document.getElementById("registeredEventsRow");
+      const regEmpty = document.getElementById("registeredEventsEmpty");
+      const histRow = document.getElementById("historyEventsRow");
+      if (!regRow) return;
+
+      const today = startOfToday();
+
+      const registered = JSON.parse(localStorage.getItem("registeredEvents") || "[]");
+      const history = JSON.parse(localStorage.getItem("historyEvents") || "[]");
+
+      const histSet = new Set(history.map(eventKey));
+      const upcoming = [];
+      const newlyPast = [];
+
+      for (const ev of registered) {
+        const dt = parseEventDate(ev.date);
+
+        if (dt && dt < today) {
+          const k = eventKey(ev);
+          if (!histSet.has(k)) {
+            newlyPast.push(ev);
+            histSet.add(k);
+          }
+        } else {
+          upcoming.push(ev);
+        }
+      }
+
+      const updatedHistory = [...history, ...newlyPast];
+
+      localStorage.setItem("registeredEvents", JSON.stringify(upcoming));
+      localStorage.setItem("historyEvents", JSON.stringify(updatedHistory));
+
+      // Render Registered
+      if (!upcoming.length) {
+        regRow.innerHTML = "";
+        if (regEmpty) regEmpty.classList.remove("hidden");
+      } else {
+        if (regEmpty) regEmpty.classList.add("hidden");
+
+        const sortedUpcoming = [...upcoming].sort((a, b) => {
+          const da = parseEventDate(a.date)?.getTime() ?? 0;
+          const db = parseEventDate(b.date)?.getTime() ?? 0;
+          return da - db;
+        });
+
+        regRow.innerHTML = sortedUpcoming
+          .map(ev => eventCardHTML(ev, daysLeftLabel(ev.date), false))
+          .join("");
+      }
+
+      // Render History
+      if (histRow) {
+        if (!updatedHistory.length) {
+          histRow.innerHTML = `<div class="text-slate-500 dark:text-slate-300 font-bold">No past events yet.</div>`;
+        } else {
+          const sortedPast = [...updatedHistory].sort((a, b) => {
+            const da = parseEventDate(a.date)?.getTime() ?? 0;
+            const db = parseEventDate(b.date)?.getTime() ?? 0;
+            return db - da;
+          });
+
+          histRow.innerHTML = sortedPast
+            .map(ev => eventCardHTML(ev, "Completed", true))
+            .join("");
+        }
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateStats();
+      renderRegisteredAndHistory();
+    });
+  </script>
+          
+          
+  <!-- ✅ My Clubs Render Script (Separate Section) -->
+<script>
+(function () {
+
+  function safeText(v) {
+    return (v ?? "")
+      .toString()
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function renderMyClubs() {
+    const wrap = document.getElementById("myClubsContainer");
+    if (!wrap) return;
+
+    const clubs = JSON.parse(localStorage.getItem("myClubs") || "[]");
+
+    if (!clubs.length) {
+      wrap.innerHTML = `
+        <div class="glass-panel premium-card rounded-[1.6rem] p-5 text-slate-600 dark:text-slate-200 font-bold">
+          No clubs joined yet. Fill the membership form ✅
+        </div>
+      `;
+      return;
+    }
+
+    clubs.sort((a, b) =>
+      (b.joinedAt || "").localeCompare(a.joinedAt || "")
+    );
+
+    wrap.innerHTML = clubs.map(c => `
+      <div class="glass-panel premium-card rounded-[1.6rem] overflow-hidden">
+
+        <!-- Image -->
+        <div class="h-40 overflow-hidden">
+          <img src="${safeText(c.image || 'https://via.placeholder.com/600x300')}"
+               class="w-full h-full object-cover transition-transform duration-700 hover:scale-110">
+        </div>
+
+        <!-- Content -->
+        <div class="p-5">
+          <p class="text-[10px] uppercase tracking-[0.25em] font-black text-blue-600 dark:text-blue-300">
+            My Club
+          </p>
+
+          <h3 class="mt-1 text-lg font-black text-slate-900 dark:text-slate-100">
+            ${safeText(c.clubName || "Club")}
+          </h3>
+
+          <p class="mt-2 text-sm italic text-slate-600 dark:text-slate-300">
+            "${safeText(c.motto || "Club Motto")}"
+          </p>
+
+          <div class="mt-4">
+            <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest
+                         bg-blue-100 dark:bg-blue-500/10 text-blue-700 dark:text-blue-200 border border-blue-200 dark:border-blue-500/25">
+              Joined ${new Date(c.joinedAt || Date.now()).toLocaleDateString("en-IN", {
+                day:"2-digit", month:"short", year:"numeric"
+              })}
+            </span>
+          </div>
+        </div>
+
+      </div>
+    `).join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", renderMyClubs);
+
+})();
+</script>
+
+
+
+
+<script>
+  const API_BASE = "https://6f64ujk5i6.execute-api.us-east-1.amazonaws.com";
+
+  async function api(path, options = {}) {
+    const res = await fetch(API_BASE + path, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
+
+  // -------- CLOUD -> LOCAL (on page load) --------
+  async function syncDown() {
+    const { data } = await api("/profile", { method: "GET" });
+    if (data && typeof data === "object") {
+      for (const [k, v] of Object.entries(data)) {
+        // store as string, just like localStorage expects
+        localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+      }
+    }
+    console.log("✅ Sync DOWN complete");
+  }
+
+  // -------- LOCAL -> CLOUD (whenever localStorage changes) --------
+  let t = null;
+  function scheduleSyncUp() {
+    clearTimeout(t);
+    t = setTimeout(syncUp, 400);
+  }
+
+  async function syncUp() {
+    const all = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      const raw = localStorage.getItem(key);
+      try { all[key] = JSON.parse(raw); } catch { all[key] = raw; }
+    }
+
+    await api("/profile", {
+      method: "POST",
+      body: JSON.stringify({ data: all })
+    });
+
+    console.log("✅ Sync UP complete");
+  }
+
+  // Wrap localStorage writes so every change triggers syncUp
+  const _setItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = (k, v) => { _setItem(k, v); scheduleSyncUp(); };
+
+  const _removeItem = localStorage.removeItem.bind(localStorage);
+  localStorage.removeItem = (k) => { _removeItem(k); scheduleSyncUp(); };
+
+  const _clear = localStorage.clear.bind(localStorage);
+  localStorage.clear = () => { _clear(); scheduleSyncUp(); };
+
+  // Start sync (download first so page shows latest)
+  syncDown().catch(e => console.warn("syncDown failed:", e.message));
+
+  // Optional: keep pulling (if you update from localhost and want it reflected)
+  setInterval(() => {
+    syncDown().catch(()=>{});
+  }, 15000);
+</script>
+</body>
+</html>

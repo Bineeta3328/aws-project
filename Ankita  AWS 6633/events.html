@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Discover Events | GNC-Events</title>
+
+  <!-- ✅ Prevent flash: apply saved theme BEFORE paint -->
+  <script>
+    (function () {
+      const key = "site_theme";
+      const saved = localStorage.getItem(key);
+      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = (saved === "dark" || saved === "light") ? saved : (systemDark ? "dark" : "light");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries,typography"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1313ec",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101022",
+          },
+          fontFamily: { display: ["Inter", "sans-serif"] },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-size: 20px; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* entrance */
+    @keyframes fadeUp { from {opacity:0; transform: translateY(14px);} to {opacity:1; transform: translateY(0);} }
+
+    /* premium card glow */
+    .event-card {
+      position: relative;
+      isolation: isolate;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+      border-color: rgba(19,19,236,.18);
+      box-shadow: 0 10px 26px rgba(19,19,236,.08);
+    }
+
+    .event-card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius: 0.75rem;
+      background: radial-gradient(700px circle at 10% -10%, rgba(19,19,236,.22), transparent 45%),
+                  radial-gradient(700px circle at 90% 10%, rgba(19,19,236,.12), transparent 55%);
+      opacity: 1;
+      z-index:-1;
+    }
+
+    .event-card:hover{ transform: translateY(-4px); }
+
+    .soft-badge{
+      background: linear-gradient(90deg, rgba(19,19,236,.14), rgba(19,19,236,.06));
+      border: 1px solid rgba(19,19,236,.20);
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-[#111118] dark:text-white antialiased h-screen overflow-hidden">
+  <div class="relative flex flex-col h-screen">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-[#dbdbe6] dark:border-white/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6 md:px-16 lg:px-40 py-5">
+      <div class="flex items-center justify-between">
+
+        <!-- LEFT -->
+        <div class="flex items-center gap-10">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center overflow-hidden">
+              <img src="images/gnc_logo.png" alt="GNC" class="w-10 h-10 object-contain">
+            </div>
+            <div>
+              <div class="text-primary font-black tracking-tight text-xl">GNC-CLUB-EVENTS</div>
+            </div>
+          </div>
+
+          <nav class="hidden lg:flex items-center gap-10">
+            <a class="text-lg font-bold hover:text-primary transition-colors" href="home.html">Home</a>
+            <a class="text-lg font-bold hover:text-primary transition-colors" href="profile.html">Profile</a>
+            <a class="text-lg font-bold hover:text-primary transition-colors" href="club.html">Clubs</a>
+            <a class="text-lg font-bold hover:text-primary transition-colors" href="clubmatch.html">Club-Match</a>
+            <a class="text-lg font-bold text-primary border-b-2 border-primary pb-1" href="events.html">Events</a>
+          </nav>
+
+          <button id="themeToggleBtn"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 text-white font-extrabold shadow-lg shadow-blue-600/20
+                   hover:bg-blue-700 active:scale-95 transition
+                   dark:bg-blue-500 dark:hover:bg-blue-600">
+            <span class="material-icons-round text-[18px]" id="themeIcon">dark_mode</span>
+            <span id="themeLabel">Dark Mode</span>
+          </button>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="flex items-center gap-4">
+          <div class="w-11 h-11 rounded-full bg-slate-200 dark:bg-white/10 border-2 border-primary/20"></div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="px-4 md:px-12 lg:px-40 py-8 max-w-[1800px] mx-auto w-full flex flex-col h-[calc(100vh-76px)] overflow-y-auto">
+
+      <!-- Title -->
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-3 soft-badge text-primary text-sm font-extrabold px-4 py-2 rounded-full mb-4">
+          <span class="material-symbols-outlined">Filter Events</span>
+          Of Your Choice
+        </div>
+
+        <h2 class="text-4xl md:text-5xl font-black tracking-tight mb-2">Discover Events</h2>
+        <p class="text-[#616189] dark:text-gray-400 text-lg">
+          Browse upcoming activities and past achievements. Register yourself for events.
+        </p>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white dark:bg-white/5 border border-[#dbdbe6] dark:border-white/10 rounded-2xl p-6 mb-8 shadow-sm">
+        <div class="flex flex-col gap-6">
+
+          <div class="flex flex-col md:flex-row gap-4">
+            <!-- Search -->
+            <div class="relative flex-1">
+              <input id="searchInput"
+                class="w-full pl-12 pr-4 py-3 rounded-xl text-base
+                bg-gradient-to-b from-primary/10 to-primary/5
+                dark:from-[#1a1a2e] dark:to-[#111827]
+                border border-primary/20 focus:border-primary/50
+                shadow-[0_10px_26px_rgba(19,19,236,0.10)]
+                focus:shadow-[0_0_0_4px_rgba(19,19,236,0.18),0_18px_45px_rgba(19,19,236,0.16)]
+                transition
+                text-slate-900 dark:text-white
+                placeholder:text-slate-500 dark:placeholder:text-slate-300"
+                placeholder="Search by event name, club, category..."
+                type="text"/>
+            </div>
+
+            <!-- Date -->
+            <div class="relative">
+              <input id="dateInput" type="date"
+                class="w-full pl-12 pr-4 py-3 rounded-xl text-base
+                bg-gradient-to-b from-primary/10 to-primary/5
+                dark:from-[#1a1a2e] dark:to-[#111827]
+                border border-primary/20 focus:border-primary/50
+                shadow-[0_10px_26px_rgba(19,19,236,0.10)]
+                focus:shadow-[0_0_0_4px_rgba(19,19,236,0.18),0_18px_45px_rgba(19,19,236,0.16)]
+                transition
+                text-slate-900 dark:text-white
+                placeholder:text-slate-500 dark:placeholder:text-slate-300
+                dark:[color-scheme:dark]">
+            </div>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="categoryFilters" class="flex items-center gap-3 overflow-x-auto pb-2 no-scrollbar">
+            <button onclick="filterCategory('All')"
+              class="cat-btn whitespace-nowrap px-5 py-2 rounded-full
+                     bg-primary/10 border border-primary/30
+                     text-primary text-sm font-semibold
+                     shadow-md shadow-primary/10
+                     transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30">
+              All
+            </button>
+
+            <button onclick="filterCategory('Arts')"
+              class="cat-btn whitespace-nowrap px-5 py-2 rounded-full
+                     bg-primary/10 border border-primary/30
+                     text-primary text-sm font-semibold
+                     shadow-md shadow-primary/10
+                     transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30">
+              Arts
+            </button>
+
+            <button onclick="filterCategory('Sports')"
+              class="cat-btn whitespace-nowrap px-5 py-2 rounded-full
+                     bg-primary/10 border border-primary/30
+                     text-primary text-sm font-semibold
+                     shadow-md shadow-primary/10
+                     transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30">
+              Sports
+            </button>
+
+            <button onclick="filterCategory('Social Service')"
+              class="cat-btn whitespace-nowrap px-5 py-2 rounded-full
+                     bg-primary/10 border border-primary/30
+                     text-primary text-sm font-semibold
+                     shadow-md shadow-primary/10
+                     transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30">
+              Social Service
+            </button>
+
+            <button onclick="filterCategory('Study')"
+              class="cat-btn whitespace-nowrap px-5 py-2 rounded-full
+                     bg-primary/10 border border-primary/30
+                     text-primary text-sm font-semibold
+                     shadow-md shadow-primary/10
+                     transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30">
+              Study
+            </button>
+
+            <button onclick="filterCategory('Cultural')"
+              class="cat-btn whitespace-nowrap px-5 py-2 rounded-full
+                     bg-primary/10 border border-primary/30
+                     text-primary text-sm font-semibold
+                     shadow-md shadow-primary/10
+                     transition-all duration-300 hover:bg-primary hover:text-white hover:shadow-lg hover:shadow-primary/30">
+              Cultural
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div id="upcomingSection">
+        <h3 class="text-2xl font-black tracking-tight mb-6">Upcoming Events</h3>
+        <div id="upcomingGrid" class="flex flex-col gap-8 mb-12"></div>
+      </div>
+
+      <!-- Past -->
+      <div id="pastSection" class="border-t border-[#dbdbe6] dark:border-white/10 pt-12">
+        <h3 class="text-2xl font-black tracking-tight mb-6 text-gray-400">Past Events</h3>
+        <div id="pastGrid" class="flex flex-col gap-6 mb-12 opacity-80"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===============================
+       EVENTS LOAD + FILTER + RENDER
+       ✅ Past Events: Register button hidden and replaced with "Closed"
+       =============================== -->
+  <script>
+    const API_URL = "https://hurh2f5nm1.execute-api.us-east-1.amazonaws.com/poster";
+    let allEvents = [];
+    let currentCategory = "All";
+
+    async function loadEvents() {
+      try {
+        const response = await fetch(API_URL);
+        allEvents = await response.json();
+
+        displayEvents(allEvents);
+
+        document.getElementById("searchInput").addEventListener("input", applyFilters);
+        document.getElementById("dateInput").addEventListener("change", applyFilters);
+
+        setActiveCategoryButton("All");
+      } catch (error) {
+        console.error("Error fetching events:", error);
+        document.getElementById('upcomingGrid').innerHTML =
+          "<h3 class='text-red-500 font-bold'>Error: Please check backend/CORS.</h3>";
+      }
+    }
+
+    function toYMD(value) {
+      if (!value) return "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function fmtDMY(ymd) {
+      const v = toYMD(ymd);
+      if (!v) return "—";
+      const [y,m,d] = v.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    // ✅ UPDATED: now accepts isPast flag
+    function createCardHTML(e, idx = 0, isPast = false) {
+      const cat = e.Category || "General";
+      const title = e.ProductName || "New Event";
+      const details = e.DetectedText ? e.DetectedText.substring(0, 120) : "No details available";
+      const clubTag = (e.BucketName || "general").replace("gnccollegeawsbucket","").replace("bucket","");
+
+      // ✅ If past -> hide register, show closed
+      const actionHTML = isPast
+        ? `<span class="ml-auto px-6 py-2 rounded-xl text-sm font-extrabold
+                     bg-gray-200 text-gray-600 dark:bg-white/10 dark:text-gray-300
+                     cursor-not-allowed select-none">
+              Closed
+           </span>`
+        : `<button type="button"
+              class="register-btn ml-auto bg-primary text-white px-6 py-2 rounded-xl text-sm font-extrabold
+                     inline-flex items-center gap-2 hover:scale-105 transition-transform shadow-lg shadow-primary/20"
+              data-title="${encodeURIComponent(title)}"
+              data-date="${encodeURIComponent(toYMD(e.EventDate))}"
+              data-img="${encodeURIComponent(e.ImageURL || "")}"
+              data-club="${encodeURIComponent(clubTag || "club")}"
+              data-category="${encodeURIComponent(cat)}">
+              Register
+           </button>`;
+
+      return `
+        <div class="event-card flex flex-col md:flex-row gap-6 bg-white dark:bg-white/5 p-4 rounded-xl border border-[#dbdbe6] dark:border-white/10 group"
+             style="animation: fadeUp .45s ease both; animation-delay: ${idx * 35}ms;">
+          <div class="w-full md:w-64 h-44 rounded-xl overflow-hidden shrink-0 relative bg-[#f0f0f4] dark:bg-[#0f1524]">
+            <img src="${e.ImageURL}"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                 onerror="this.src='https://via.placeholder.com/640x360?text=Poster+Unavailable'">
+
+            <div class="absolute top-3 left-3 bg-white/90 dark:bg-black/40 px-3 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase">
+              <span class="text-primary">${(clubTag || "club").toUpperCase()}</span>
+            </div>
+          </div>
+
+          <div class="flex-grow">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="text-xs font-black text-primary uppercase tracking-widest">${cat}</span>
+              <span class="text-[11px] font-extrabold px-2 py-1 rounded-full bg-primary/10 text-primary">${fmtDMY(e.EventDate)}</span>
+            </div>
+
+            <h3 class="text-xl md:text-2xl font-black mt-1 mb-2">${title}</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">${details}</p>
+
+            <div class="flex items-center gap-4">
+              ${actionHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setActiveCategoryButton(cat) {
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.classList.remove("bg-primary", "text-white", "font-bold");
+        btn.classList.add("bg-[#f0f0f4]", "dark:bg-[#0f1524]", "text-[#616189]", "dark:text-gray-200", "font-medium");
+      });
+
+      const activeBtn = Array.from(document.querySelectorAll(".cat-btn"))
+        .find(b => b.textContent.trim() === cat);
+
+      if (activeBtn) {
+        activeBtn.classList.add("bg-primary", "text-white", "font-bold");
+        activeBtn.classList.remove("bg-[#f0f0f4]", "dark:bg-[#0f1524]", "text-[#616189]", "dark:text-gray-200", "font-medium");
+      }
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      setActiveCategoryButton(cat);
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+      const dateTerm = document.getElementById("dateInput").value;
+
+      const filtered = allEvents.filter(e => {
+        const haystack = [
+          e.ProductName,
+          e.DetectedText,
+          e.Category,
+          e.BucketName
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        const matchesSearch = !searchTerm || haystack.includes(searchTerm);
+        const matchesCategory = currentCategory === "All" || e.Category === currentCategory;
+        const matchesDate = !dateTerm || toYMD(e.EventDate) === dateTerm;
+
+        return matchesSearch && matchesCategory && matchesDate;
+      });
+
+      displayEvents(filtered);
+    }
+
+    // ✅ UPDATED: pass isPast flag
+    function displayEvents(events) {
+      const upcomingGrid = document.getElementById('upcomingGrid');
+      const pastGrid = document.getElementById('pastGrid');
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      let upcoming = [];
+      let past = [];
+
+      const sorted = [...events].sort((a,b) => (toYMD(a.EventDate)).localeCompare(toYMD(b.EventDate)));
+
+      sorted.forEach(e => {
+        const eventDate = new Date(toYMD(e.EventDate));
+        eventDate.setHours(0, 0, 0, 0);
+
+        if (eventDate >= today) upcoming.push(e);
+        else past.push(e);
+      });
+
+      upcomingGrid.innerHTML = upcoming.length
+        ? upcoming.map((e,i) => createCardHTML(e, i, false)).join("")
+        : "<p class='text-gray-500 dark:text-gray-300 font-semibold'>No upcoming events.</p>";
+
+      pastGrid.innerHTML = past.length
+        ? past.map((e,i) => createCardHTML(e, i, true)).join("")
+        : "<p class='text-gray-500 dark:text-gray-300 font-semibold'>No past events.</p>";
+    }
+
+    loadEvents();
+  </script>
+
+  <!-- ✅ Theme Toggle Script -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "site_theme";
+      const root = document.documentElement;
+
+      const btn = document.getElementById("themeToggleBtn");
+      const icon = document.getElementById("themeIcon");
+      const label = document.getElementById("themeLabel");
+
+      function getSavedTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function saveTheme(theme) {
+        localStorage.setItem(STORAGE_KEY, theme);
+      }
+
+      function updateUI(theme) {
+        if (theme === "dark") {
+          root.classList.add("dark");
+          icon.textContent = "light_mode";
+          label.textContent = "Light Mode";
+        } else {
+          root.classList.remove("dark");
+          icon.textContent = "dark_mode";
+          label.textContent = "Dark Mode";
+        }
+      }
+
+      updateUI(getSavedTheme());
+
+      btn.addEventListener("click", function () {
+        const current = root.classList.contains("dark") ? "dark" : "light";
+        const next = current === "dark" ? "light" : "dark";
+        updateUI(next);
+        saveTheme(next);
+      });
+    })();
+  </script>
+
+  <!-- ✅ ONE clean register system (works only for Upcoming because Past has no button) -->
+  <script>
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest(".register-btn");
+      if (!btn) return;
+
+      // Update stats
+      const points = parseInt(localStorage.getItem("clubPoints") || "0", 10);
+      const attended = parseInt(localStorage.getItem("eventsAttended") || "0", 10);
+      localStorage.setItem("clubPoints", String(points + 3));
+      localStorage.setItem("eventsAttended", String(attended + 1));
+
+      // Read event data
+      const eventData = {
+        title: decodeURIComponent(btn.dataset.title || "Event"),
+        date: decodeURIComponent(btn.dataset.date || ""),
+        img: decodeURIComponent(btn.dataset.img || ""),
+        club: decodeURIComponent(btn.dataset.club || "club"),
+        category: decodeURIComponent(btn.dataset.category || "General"),
+      };
+
+      // Save registered event (no duplicates)
+      const list = JSON.parse(localStorage.getItem("registeredEvents") || "[]");
+      const key = `${eventData.title}__${eventData.date}__${eventData.club}`.toLowerCase();
+
+      const exists = list.some(ev =>
+        (`${ev.title || ""}__${ev.date || ""}__${ev.club || ""}`).toLowerCase() === key
+      );
+
+      if (!exists) {
+        list.push(eventData);
+        localStorage.setItem("registeredEvents", JSON.stringify(list));
+      }
+
+      // Redirect
+      window.location.href = "reg.html";
+    });
+  </script>
+</body>
+</html>

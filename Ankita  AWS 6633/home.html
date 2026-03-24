@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guru Nanak College - Students Clubs</title>
+
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#1e40af",
+          "background-light": "#f8fafc",
+          "background-dark": "#020617",
+        },
+        fontFamily: { display: ["Plus Jakarta Sans", "sans-serif"] },
+        borderRadius: { DEFAULT: "0.75rem" },
+        keyframes: {
+          floaty: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-8px)" } },
+          fadeUp: { "0%": { opacity: 0, transform: "translateY(14px)" }, "100%": { opacity: 1, transform: "translateY(0)" } },
+          shine: { "0%": { transform: "translateX(-120%)" }, "100%": { transform: "translateX(140%)" } },
+
+          /* NEW premium motion */
+          blob: { "0%,100%": { transform: "translate(0,0) scale(1)" }, "50%": { transform: "translate(18px,-14px) scale(1.06)" } },
+          blob2:{ "0%,100%": { transform: "translate(0,0) scale(1)" }, "50%": { transform: "translate(-16px,14px) scale(1.08)" } },
+          pulseGlow:{ "0%,100%": { boxShadow:"0 0 0 rgba(30,64,175,0), 0 18px 60px rgba(2,6,23,.10)" }, "50%": { boxShadow:"0 0 45px rgba(59,130,246,.25), 0 24px 75px rgba(2,6,23,.16)" } },
+          tilt:{ "0%": { transform:"rotate(0deg)" }, "50%": { transform:"rotate(.6deg)" }, "100%": { transform:"rotate(0deg)" } },
+          marquee:{ "0%": { transform:"translateX(0)" }, "100%": { transform:"translateX(-50%)" } },
+          navline:{ "0%":{ transform:"translateX(-120%)" }, "100%":{ transform:"translateX(220%)" } }
+        },
+        animation: {
+          floaty: "floaty 6s ease-in-out infinite",
+          fadeUp: "fadeUp .6s ease both",
+          shine: "shine 1.8s ease-in-out infinite",
+
+          /* NEW */
+          blob: "blob 8s ease-in-out infinite",
+          blob2: "blob2 10s ease-in-out infinite",
+          pulseGlow: "pulseGlow 3.2s ease-in-out infinite",
+          tilt: "tilt 7s ease-in-out infinite",
+          marquee: "marquee 20s linear infinite",
+          navline: "navline 2.6s ease-in-out infinite"
+        }
+      },
+    },
+  };
+</script>
+
+<style type="text/tailwindcss">
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+  /* Smooth page feel */
+  * { -webkit-tap-highlight-color: transparent; }
+
+  /* Glass panel (stronger + premium) */
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 20px 60px rgba(0,0,0,.30);
+  }
+  html.dark .glass-panel {
+    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(59, 130, 246, 0.20);
+    box-shadow: 0 20px 70px rgba(0,0,0,.45);
+  }
+
+  /* Premium card glow (upgraded) */
+  .premium-card {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgba(30, 64, 175, .14);
+    transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease, filter .28s ease;
+    will-change: transform;
+  }
+  .premium-card::before{
+    content:"";
+    position:absolute;
+    inset:-1px;
+    border-radius: inherit;
+    background:
+      radial-gradient(800px circle at 12% -10%, rgba(30,64,175,.25), transparent 45%),
+      radial-gradient(900px circle at 92% 10%, rgba(59,130,246,.18), transparent 55%),
+      radial-gradient(700px circle at 50% 120%, rgba(30,64,175,.16), transparent 55%);
+    opacity: .95;
+    z-index: -1;
+    transition: opacity .25s ease;
+  }
+  .premium-card:hover{
+    transform: translateY(-10px) scale(1.01);
+    border-color: rgba(30,64,175,.38);
+    box-shadow: 0 28px 75px rgba(30,64,175,.18), 0 22px 50px rgba(0,0,0,.12);
+    filter: saturate(1.05);
+  }
+  .premium-card:hover::before{ opacity: 1; }
+
+  /* Fancy pill shimmer */
+  .shimmer { position: relative; overflow: hidden; }
+  .shimmer::after{
+    content:"";
+    position:absolute;
+    top:0; left:0;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+    transform: translateX(-120%);
+    animation: shine 2.2s ease-in-out infinite;
+    pointer-events:none;
+  }
+
+  /* Hide scrollbar for gallery */
+  .hide-scrollbar::-webkit-scrollbar { display:none; }
+  .hide-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+
+  /* Dark mode always apply to body */
+  html.dark body { background-color:#020617; color:#e2e8f0; }
+
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 48; }
+
+  /* NEW: button shine + micro interactions */
+  .btn-premium{
+    position:relative; overflow:hidden;
+    transform: translateZ(0);
+  }
+  .btn-premium::before{
+    content:"";
+    position:absolute;
+    top:-60%;
+    left:-40%;
+    width:55%;
+    height:240%;
+    transform: rotate(25deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    transition:left .7s ease;
+  }
+  .btn-premium:hover::before{ left:120%; }
+
+  /* NEW: animated underline on navbar links */
+  .navlink{
+    position:relative;
+  }
+  .navlink::after{
+    content:"";
+    position:absolute;
+    left:0; bottom:-10px;
+    height:3px; width:100%;
+    border-radius:999px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent);
+    transform: translateX(-120%);
+    opacity: .65;
+  }
+  .navlink:hover::after{
+    animation: navline 2.6s ease-in-out infinite;
+  }
+
+  /* NEW: subtle noise overlay */
+  .noise::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+    opacity:.07;
+    pointer-events:none;
+    mix-blend-mode: overlay;
+  }
+
+  /* NEW: reveal animation helper */
+  .reveal { opacity: 0; transform: translateY(16px); }
+  .reveal.show { opacity: 1; transform: translateY(0); transition: opacity .7s ease, transform .7s ease; }
+</style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+<!-- Top mini bar -->
+<div class="sticky top-0 z-[60] bg-white/70 dark:bg-slate-950/60 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <img src="images/gnc_logo.png" alt="GNC Logo" class="h-10 w-10 object-contain animate-[tilt_7s_ease-in-out_infinite]"/>
+      <div class="leading-tight">
+        <p class="text-[10px] uppercase tracking-[0.22em] font-black text-slate-500 dark:text-slate-400">Guru Nanak College</p>
+        <p class="text-sm font-extrabold">Students Clubs Portal</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="#clubs" class="hidden sm:inline-flex px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-black hover:opacity-90 dark:bg-white dark:text-slate-900 transition shimmer">
+        Explore Clubs
+      </a>
+
+      <button id="themeToggleBtn"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-sm font-black shadow-lg shadow-primary/25
+               hover:brightness-110 active:scale-95 transition dark:bg-blue-600 btn-premium"
+        type="button">
+        <span class="material-symbols-outlined text-[18px]" id="themeIcon">dark_mode</span>
+        <span id="themeLabel">Dark Mode</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<header class="relative min-h-[92vh] w-full overflow-hidden flex items-center noise">
+  <!-- Animated blobs behind -->
+  <div class="pointer-events-none absolute inset-0">
+    <div class="absolute -top-48 -left-56 w-[680px] h-[680px] rounded-full bg-primary/30 blur-[120px] animate-blob"></div>
+    <div class="absolute -bottom-56 -right-56 w-[760px] h-[760px] rounded-full bg-blue-500/20 blur-[140px] animate-blob2"></div>
+  </div>
+
+  <div class="absolute inset-0">
+    <img alt="College Campus" class="w-full h-full object-cover scale-[1.02]"
+         src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2HIsVvM5Rasgr1KMx8iHXg4iodlN_Zxbwd0N6W4s6OPoQCqGgeXmevhRrKj24AoLJyIsSpv86irezllvSOIltzRSzJN7vkac6Ujx8WCjcaq3xaVtLt98oVkgBVbhYACEGeqKHcPAznTjcrrY_NTMu0g_zloUyO0OUIBrvBnj2uSye5LLYv94C25zKnsvWJIJHz7pOqaWphgbYV045ZKNoVdY0hvEU4b0gWov4lUc26SHNo0oOhaQNpvAz_UL-9RO6SCcyurW8sA"/>
+    <div class="absolute inset-0 bg-gradient-to-r from-background-dark/95 via-background-dark/55 to-transparent"></div>
+    <div class="absolute inset-0 opacity-30 pointer-events-none"
+         style="background: radial-gradient(900px circle at 20% 10%, rgba(30,64,175,.55), transparent 55%),
+                        radial-gradient(900px circle at 70% 20%, rgba(59,130,246,.28), transparent 60%);"></div>
+
+    <!-- NEW: subtle animated grid lines -->
+    <div class="absolute inset-0 opacity-[0.10] pointer-events-none"
+      style="background-image: linear-gradient(to right, rgba(255,255,255,.14) 1px, transparent 1px),
+                             linear-gradient(to bottom, rgba(255,255,255,.12) 1px, transparent 1px);
+             background-size: 64px 64px;"></div>
+  </div>
+
+  <!-- Floating chips -->
+  <div class="pointer-events-none absolute inset-0">
+    <div class="absolute top-24 left-6 sm:left-10 glass-panel rounded-2xl px-4 py-3 text-white animate-fadeUp">
+      <div class="flex items-center gap-2 text-sm font-extrabold">
+        <span class="material-symbols-outlined text-[18px]">verified</span> NAAC A++
+      </div>
+      <p class="text-xs text-white/75 mt-1">Trusted excellence</p>
+    </div>
+
+   
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-16">
+    <div class="max-w-4xl space-y-10 reveal">
+      <span class="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-primary/20 text-white border border-primary/30 font-black text-sm uppercase tracking-[0.22em] shimmer">
+        <span class="material-symbols-outlined text-[18px]">school</span>
+        Official Student Portal
+      </span>
+
+      <h1 class="text-5xl md:text-[5.5rem] font-extrabold text-white leading-[1.05] tracking-tight">
+        We Come In To <span class="text-primary italic">Learn</span><br/>
+        And Go Out To <span class="text-primary italic">Serve</span>
+      </h1>
+
+      <div class="glass-panel p-8 sm:p-10 rounded-[2.5rem] max-w-2xl inline-block text-white animate-pulseGlow">
+        <div class="flex items-start gap-7">
+          <img src="images/gnc_logo.png" alt="GNC Logo" class="h-20 w-20 sm:h-24 sm:w-24 object-contain animate-floaty"/>
+          <div class="space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Guru Nanak College Of Arts Commerce And Science</h2>
+            <div class="flex flex-wrap gap-x-6 gap-y-2 text-base sm:text-lg text-slate-200 font-medium">
+              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-xl">location_on</span> GTB Nagar</span>
+              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-xl">verified</span> NAAC A++</span>
+              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-xl">pin</span> 17400072</span>
+            </div>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+              <a href="#clubs" class="px-6 py-3 rounded-2xl bg-primary text-white font-black hover:brightness-110 active:scale-95 transition shadow-lg shadow-primary/25 text-center btn-premium">
+                Discover Clubs
+              </a>
+              <a href="#benefits" class="px-6 py-3 rounded-2xl bg-white/10 border border-white/20 text-white font-black hover:bg-white/15 transition text-center">
+                Why Join?
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: marquee trust chips -->
+      <div class="overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md">
+        <div class="flex gap-4 whitespace-nowrap w-[200%] py-3 px-4 animate-marquee text-white/75 text-sm font-semibold">
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Events • Workshops • Fests</span>
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">favorite</span> Find your community</span>
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">bolt</span> Learn • Build • Lead</span>
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">workspace_premium</span> Premium Campus Culture</span>
+
+          <!-- duplicate for seamless -->
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">calendar_month</span> Events • Workshops • Fests</span>
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">favorite</span> Find your community</span>
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">bolt</span> Learn • Build • Lead</span>
+          <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">workspace_premium</span> Premium Campus Culture</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<!-- Stats -->
+
+
+<!-- Discover section -->
+<section class="py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="grid lg:grid-cols-2 gap-14 items-center">
+    <div class="reveal">
+      <h2 class="text-4xl md:text-5xl font-black mb-8 leading-[1.1] tracking-tighter">
+        Discover Your Passion,<br/>
+        <span class="text-primary underline decoration-8 underline-offset-8">Join Student Clubs</span>
+      </h2>
+      <p class="text-xl text-slate-600 dark:text-slate-400 mb-10 leading-relaxed font-medium">
+        Connect with like-minded students, develop new skills, and create unforgettable memories.
+        Explore beyond the classroom and build your campus story.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <button class="px-8 py-4 bg-primary text-white text-lg font-black rounded-2xl hover:shadow-2xl hover:shadow-primary/40 transition-all btn-premium">
+          Explore All Clubs
+        </button>
+        <button class="px-8 py-4 bg-slate-200 dark:bg-slate-800 text-lg font-black rounded-2xl hover:bg-slate-300 dark:hover:bg-slate-700 transition-all">
+          Learn More
+        </button>
+      </div>
+    </div>
+
+    <div class="relative reveal">
+      <div class="absolute -inset-6 bg-primary/10 rounded-[3rem] -rotate-3"></div>
+      <img alt="Students Collaboration" class="relative rounded-[3rem] shadow-2xl object-cover aspect-video premium-card"
+           src="images/campus.jpg"/>
+      <div class="absolute -bottom-5 -left-5 glass-panel rounded-3xl px-5 py-4 text-white animate-floaty">
+        <div class="flex items-center gap-2 font-black text-black">
+          <span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+          Build Skills Fast
+        </div>
+        <p class="text-xs text-black/75 mt-1">Projects • Events • Community</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Clubs -->
+<section class="py-28 bg-slate-50 dark:bg-slate-900/50" id="clubs">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-20 text-center max-w-4xl mx-auto reveal">
+      <h2 class="text-5xl md:text-6xl font-black mb-6 tracking-tighter">Our Elite Clubs</h2>
+      <p class="text-xl md:text-2xl text-slate-600 dark:text-slate-400 font-medium">
+        Join communities that inspire innovation, creativity, and meaningful service across campus.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <!-- NSS -->
+      <div class="group premium-card bg-white dark:bg-slate-800 rounded-[2.5rem] overflow-hidden reveal">
+        <div class="h-56 overflow-hidden relative">
+          <img alt="NSS Social Service" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="images/nss.jpeg"/>
+          <span class="absolute top-5 left-5 bg-primary text-white text-xs font-black px-4 py-2 rounded-full uppercase tracking-wider">Social Service</span>
+          <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent"></div>
+        </div>
+        <div class="p-8">
+          <h3 class="text-3xl font-black mb-3 tracking-tight">NSS</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-lg italic font-medium">"Not me but you"</p>
+          <div class="mt-7 pt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <a href="nss.html" class="font-black text-primary hover:underline">Open</a>
+            <span class="text-slate-400 dark:text-slate-500 text-sm font-bold">Drives • Camps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Music -->
+      <div class="group premium-card bg-white dark:bg-slate-800 rounded-[2.5rem] overflow-hidden reveal">
+        <div class="h-56 overflow-hidden relative">
+          <img alt="Music Club" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="images/musiclogo.png"/>
+          <span class="absolute top-5 left-5 bg-orange-500 text-white text-xs font-black px-4 py-2 rounded-full uppercase tracking-wider">Art &amp; Culture</span>
+          <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent"></div>
+        </div>
+        <div class="p-8">
+          <h3 class="text-3xl font-black mb-3 tracking-tight">Music Club</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-lg italic font-medium">"Feel the beat, Play the rhythm"</p>
+          <div class="mt-7 pt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <a href="music.html" class="font-black text-primary hover:underline">Open</a>
+            <span class="text-slate-400 dark:text-slate-500 text-sm font-bold">Bands • Jams</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cricket -->
+      <div class="group premium-card bg-white dark:bg-slate-800 rounded-[2.5rem] overflow-hidden reveal">
+        <div class="h-56 overflow-hidden relative">
+          <img alt="Cricket Club" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="images/cricket.jpeg"/>
+          <span class="absolute top-5 left-5 bg-green-500 text-white text-xs font-black px-4 py-2 rounded-full uppercase tracking-wider">Sports</span>
+          <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent"></div>
+        </div>
+        <div class="p-8">
+          <h3 class="text-3xl font-black mb-3 tracking-tight">Cricket Club</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-lg italic font-medium">"We play to win"</p>
+          <div class="mt-7 pt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <a href="cricket.html" class="font-black text-primary hover:underline">Open</a>
+            <span class="text-slate-400 dark:text-slate-500 text-sm font-bold">Matches • Practice</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech -->
+      <div class="group premium-card bg-white dark:bg-slate-800 rounded-[2.5rem] overflow-hidden reveal">
+        <div class="h-56 overflow-hidden relative">
+          <img alt="Tech Club" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="images/tech.png"/>
+          <span class="absolute top-5 left-5 bg-red-600 text-white text-xs font-black px-4 py-2 rounded-full uppercase tracking-wider">Academic</span>
+          <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent"></div>
+        </div>
+        <div class="p-8">
+          <h3 class="text-3xl font-black mb-3 tracking-tight">Tech Club</h3>
+          <p class="text-slate-500 dark:text-slate-400 text-lg italic font-medium">"Think Digital, Build Smart"</p>
+          <div class="mt-7 pt-6 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+            <a href="tech.html" class="font-black text-primary hover:underline">Open</a>
+            <span class="text-slate-400 dark:text-slate-500 text-sm font-bold">Hackathons • Builds</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="gallery">
+  <div class="flex flex-col md:flex-row justify-between items-end mb-14 gap-8 reveal">
+    <div>
+      <h2 class="text-5xl md:text-6xl font-black mb-6 tracking-tighter">Gallery Of Happiness</h2>
+      <p class="text-xl md:text-2xl text-slate-600 dark:text-slate-400 font-medium">
+        Capturing moments of joy, teamwork, and unforgettable campus experiences.
+      </p>
+    </div>
+  </div>
+
+  <div class="flex gap-6 overflow-x-auto scroll-smooth pb-6 hide-scrollbar">
+    <!-- TIP: premium-card already handles hover -->
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="College Library" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://assets.telegraphindia.com/telegraph/2023/Sep/1695380544_heritage.jpg"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="APJ kalam" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://www.gurunanakcollegeasc.in/wp-content/uploads/2023/08/Silver-Lecture-Series-11.jpg"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Zeal fest" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://timess3spore.s3.amazonaws.com/ndata/et_images/desktop_image_webp/Zeal-Pic2.jpg"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Volleyball match" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://www.gniindia.org/assets/images/s8.webp"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="NCC salute" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://www.gurunanakcollegeasc.in/wp-content/uploads/2023/08/ncc-0.jpg"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Garba" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://www.tribuneindia.com/sortd-service/imaginary/v22-01/jpg/large/high?url=dGhldHJpYnVuZS1zb3J0ZC1wcm8tcHJvZC1zb3J0ZC9tZWRpYWRlOTE0YTAwLTk2NmQtMTFlZi04YTBkLWIzMzdmNjgxZjg3My5qcGc="/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Kabaddi match" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://www.gniindia.org/assets/images/s2.webp"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Tree Plantation" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://nssdeltech.wordpress.com/wp-content/uploads/2014/02/tp1.png"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Student tech" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://assets.telegraphindia.com/telegraph/2024/Sep/1725954571_6.jpg"/>
+    </div>
+
+    <div class="min-w-[320px] overflow-hidden rounded-[2.5rem] h-80 premium-card reveal">
+      <img alt="Principle" class="w-full h-full object-cover hover:scale-110 transition-transform duration-700"
+           src="https://timess3spore.s3.amazonaws.com/ndata/et_images/desktop_image_webp/Zeal-Pic1.jpg"/>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits -->
+<section class="py-28 bg-primary text-white overflow-hidden relative" id="benefits">
+  <div class="absolute inset-0 opacity-10 pointer-events-none">
+    <div class="absolute -top-48 -right-48 w-[600px] h-[600px] bg-white rounded-full blur-[120px] animate-blob2"></div>
+    <div class="absolute -bottom-48 -left-48 w-[600px] h-[600px] bg-white rounded-full blur-[120px] animate-blob"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+    <div class="text-center mb-20 reveal">
+      <h2 class="text-5xl md:text-7xl font-black mb-6 tracking-tighter">More Than Extra Curricular</h2>
+      <p class="text-blue-100 text-xl md:text-3xl font-medium max-w-4xl mx-auto">
+        Shaping future leaders through action and experience. Every activity becomes a step toward growth.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+      <div class="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 hover:bg-white/20 transition-all reveal">
+        <span class="material-symbols-outlined text-6xl mb-8">stars</span>
+        <h3 class="text-3xl font-black mb-4 tracking-tight">Leadership Skills</h3>
+        <p class="text-blue-50 text-lg leading-relaxed font-medium">Take charge of projects, organize events, and lead teams to develop real-world leadership abilities.</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 hover:bg-white/20 transition-all reveal">
+        <span class="material-symbols-outlined text-6xl mb-8">groups</span>
+        <h3 class="text-3xl font-black mb-4 tracking-tight">Teamwork</h3>
+        <p class="text-blue-50 text-lg leading-relaxed font-medium">Work effectively with diverse groups of people to achieve common goals and mission objectives.</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 hover:bg-white/20 transition-all reveal">
+        <span class="material-symbols-outlined text-6xl mb-8">connect_without_contact</span>
+        <h3 class="text-3xl font-black mb-4 tracking-tight">Networking</h3>
+        <p class="text-blue-50 text-lg leading-relaxed font-medium">Connect with alumni, industry experts, and peers who will be part of your professional circle.</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 hover:bg-white/20 transition-all reveal">
+        <span class="material-symbols-outlined text-6xl mb-8">handyman</span>
+        <h3 class="text-3xl font-black mb-4 tracking-tight">Practical Experience</h3>
+        <p class="text-blue-50 text-lg leading-relaxed font-medium">Apply theoretical knowledge in real-life scenarios through hands-on club activities and projects.</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 hover:bg-white/20 transition-all reveal">
+        <span class="material-symbols-outlined text-6xl mb-8">self_improvement</span>
+        <h3 class="text-3xl font-black mb-4 tracking-tight">Personal Growth</h3>
+        <p class="text-blue-50 text-lg leading-relaxed font-medium">Build confidence, resilience, and a strong sense of self-identity through extracurricular exploration.</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md p-10 rounded-[3rem] border border-white/20 hover:bg-white/20 transition-all reveal">
+        <span class="material-symbols-outlined text-6xl mb-8">brush</span>
+        <h3 class="text-3xl font-black mb-4 tracking-tight">Creative Expression</h3>
+        <p class="text-blue-50 text-lg leading-relaxed font-medium">Unleash your creativity in arts, music, and digital media in a supportive environment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="max-w-7xl mx-auto px-4 py-24">
+  <div class="bg-slate-900 dark:bg-white rounded-[3rem] p-12 sm:p-16 text-center text-white dark:text-slate-900 shadow-[0_40px_100px_-15px_rgba(0,0,0,0.3)] reveal">
+    <h2 class="text-4xl md:text-6xl font-black mb-8 tracking-tighter">Ready to Join the Community?</h2>
+    <p class="text-slate-300 dark:text-slate-600 text-lg md:text-2xl mb-12 max-w-3xl mx-auto font-medium">
+      Create your account today and start your journey with Guru Nanak College student clubs. Opportunities are waiting for you.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-5 justify-center">
+      <button onclick="launchCognito('login')"
+        class="px-8 py-4 bg-primary text-white text-lg font-black rounded-2xl hover:bg-blue-700 hover:scale-105 hover:shadow-xl transition-all duration-300 btn-premium">
+        Login
+      </button>
+
+      <button onclick="launchCognito('signup')"
+        class="px-8 py-4 bg-primary text-white text-lg font-black rounded-2xl hover:bg-blue-700 hover:scale-105 hover:shadow-xl transition-all duration-300 btn-premium">
+        Register Now
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-900 pt-20 pb-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-12 mb-10 reveal">
+      <div class="col-span-1 md:col-span-2">
+        <div class="flex items-center gap-4 mb-6">
+          <img src="images/gnc_logo.png" alt="Guru Nanak College Logo" class="h-12 w-auto"/>
+          <span class="font-black text-2xl tracking-tight">GNC CLUBS</span>
+        </div>
+        <p class="text-slate-500 dark:text-slate-400 max-w-md text-lg font-medium">
+          Empowering students through active participation, leadership development, and community service.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="font-black uppercase tracking-widest text-xs text-slate-600 dark:text-slate-400 mb-4">Explore</h4>
+        <div class="space-y-3 text-slate-600 dark:text-slate-400 font-semibold">
+          <a href="#clubs" class="block hover:text-primary transition">Clubs</a>
+          <a href="#gallery" class="block hover:text-primary transition">Gallery</a>
+          <a href="#benefits" class="block hover:text-primary transition">Benefits</a>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-black uppercase tracking-widest text-xs text-slate-600 dark:text-slate-400 mb-4">Portal</h4>
+        <div class="space-y-3 text-slate-600 dark:text-slate-400 font-semibold">
+          <button onclick="launchCognito('login')">Login</button>
+          <button onclick="launchCognito('signup')">Register</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-8 border-t border-slate-200 dark:border-slate-900 text-sm text-slate-500 dark:text-slate-500 flex flex-col sm:flex-row justify-between gap-3 reveal">
+      <p>© 2026 Guru Nanak College Clubs. All Rights Reserved.</p>
+      <p class="font-semibold">Built for campus community</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const clientId = "kl7vo0oivrgfr7ui5l2ihkngg";
+  const domain = "https://us-east-1t4okiqjkp.auth.us-east-1.amazoncognito.com";
+  const redirectUri = "https://win.sarawat.in/profile.html";
+
+  function launchCognito(type) {
+    const url =
+      `${domain}/${type}` +
+      `?client_id=${encodeURIComponent(clientId)}` +
+      `&response_type=code` +
+      `&scope=${encodeURIComponent("openid email profile")}` +
+      `&redirect_uri=${encodeURIComponent(redirectUri)}`;
+
+    window.location.href = url;
+  }
+</script>
+
+<!-- Dark Mode Script (icon + label) -->
+<script>
+  (function () {
+    const STORAGE_KEY = "site_theme";
+    const root = document.documentElement;
+
+    const btn = document.getElementById("themeToggleBtn");
+    const label = document.getElementById("themeLabel");
+    const icon = document.getElementById("themeIcon");
+
+    function setButton(theme){
+      const isDark = theme === "dark";
+      if (label) label.textContent = isDark ? "Light Mode" : "Dark Mode";
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+
+    function applyTheme(theme){
+      root.classList.toggle("dark", theme === "dark");
+      setButton(theme);
+    }
+
+    function getSavedTheme(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function saveTheme(theme){
+      localStorage.setItem(STORAGE_KEY, theme);
+    }
+
+    const initial = getSavedTheme();
+    applyTheme(initial);
+
+    btn.addEventListener("click", function(){
+      const next = root.classList.contains("dark") ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  })();
+</script>
+
+<!-- NEW: Scroll reveal + parallax micro motion -->
+<script>
+  // reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) e.target.classList.add("show");
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+  // soft parallax on hero (mouse move) - lightweight
+  const hero = document.querySelector("header");
+  if (hero) {
+    hero.addEventListener("mousemove", (e) => {
+      const rect = hero.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      hero.style.setProperty("--mx", x);
+      hero.style.setProperty("--my", y);
+      hero.style.transform = `translate3d(${x * 6}px, ${y * 6}px, 0)`;
+    });
+    hero.addEventListener("mouseleave", () => {
+      hero.style.transform = "translate3d(0,0,0)";
+    });
+  }
+</script>
+
+</body>
+</html>

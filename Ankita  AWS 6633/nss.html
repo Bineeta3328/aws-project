@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>NSS / NCC Organization - Service Above Self</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <!-- ✅ RED + CHARCOAL THEME -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            /* ✅ Red + Charcoal */
+            "primary": "#DC2626",          /* strong red */
+            "primary-2": "#EF4444",        /* lighter red */
+            "primary-soft": "#FCA5A5",     /* soft red glow */
+
+            "ink": "#0F172A",              /* deep ink */
+            "background-light": "#FFF5F5", /* very light red tint */
+            "background-dark": "#0B0D12",  /* charcoal */
+            "surface-dark": "#121622",     /* charcoal surface */
+          },
+          fontFamily: { "display": ["Public Sans", "sans-serif"] },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Public Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    @keyframes fadeUp { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+    .glass{
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(239, 68, 68, .18);
+      box-shadow: 0 14px 34px rgba(220, 38, 38, .10), 0 10px 18px rgba(2, 6, 23, .06);
+    }
+    html.dark .glass{
+      background: rgba(18, 22, 34, .62);
+      border: 1px solid rgba(252, 165, 165, .16);
+      box-shadow: 0 18px 44px rgba(0,0,0,.40);
+    }
+
+    .premium-card{
+      position: relative;
+      isolation: isolate;
+      border: 1px solid rgba(239, 68, 68, .18);
+      box-shadow: 0 16px 36px rgba(220, 38, 38, .12), 0 10px 18px rgba(2, 6, 23, .06);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      overflow: hidden;
+    }
+    .premium-card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius: inherit;
+      background:
+        radial-gradient(680px circle at 10% -10%, rgba(239, 68, 68, .30), transparent 45%),
+        radial-gradient(760px circle at 95% 10%, rgba(252, 165, 165, .16), transparent 55%),
+        radial-gradient(720px circle at 50% 120%, rgba(220, 38, 38, .14), transparent 55%);
+      opacity: .95;
+      z-index: -1;
+    }
+    .premium-card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(252, 165, 165, .34);
+      box-shadow: 0 22px 54px rgba(239, 68, 68, .18), 0 16px 28px rgba(2, 6, 23, .10);
+    }
+
+    .soft-divider{
+      background: linear-gradient(90deg, transparent, rgba(252,165,165,.38), transparent);
+      height: 1px;
+    }
+
+    html.dark body{ background:#0B0D12; color:#FFECEC; }
+  </style>
+</head>
+
+<!-- ✅ RED TINT BACKGROUND BASE -->
+<body class="bg-background-light dark:bg-background-dark text-[#0F172A] dark:text-[#FFECEC] transition-colors duration-300">
+
+  <!-- Ambient glows (red + charcoal) -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full blur-[110px]"
+         style="background: radial-gradient(circle, rgba(239,68,68,.16), transparent 70%);"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[780px] rounded-full blur-[140px]"
+         style="background: radial-gradient(circle, rgba(252,165,165,.08), transparent 70%);"></div>
+    <div class="absolute -bottom-40 -left-40 w-[520px] h-[520px] rounded-full blur-[120px]"
+         style="background: radial-gradient(circle, rgba(15,23,42,.16), transparent 70%);"></div>
+  </div>
+
+<header class="sticky top-0 z-50 border-b border-red-100/80 dark:border-white/5 bg-white/75 dark:bg-[#121622]/75 backdrop-blur-md">
+  <div class="w-full px-6 lg:px-12 h-20 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl overflow-hidden ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-white/5">
+        <img src="images/nss.jpeg" alt="NSS Logo" class="w-full h-full object-cover">
+      </div>
+      <div class="leading-tight">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-slate-700/80 dark:text-slate-200/70 font-black">Service Above Self</p>
+        <span class="text-2xl md:text-3xl font-black tracking-tight text-[#0F172A] dark:text-white">NSS CLUB</span>
+      </div>
+    </div>
+
+    <button id="themeToggleBtn"
+      class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white font-extrabold shadow-lg shadow-primary/20
+             hover:brightness-110 active:scale-95 transition
+             dark:bg-primary-2 dark:hover:bg-primary"
+      type="button">
+      <span class="material-symbols-outlined text-[18px]" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Hero -->
+  <section class="relative w-full min-h-[640px] flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-cover bg-center"
+         style="background-image:
+           linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.86)),
+           url('images/nssbackground.png');"></div>
+
+   
+
+      <div class="absolute bottom-24 right-6 md:right-16 rounded-2xl px-4 py-3 text-white/95 animate-[fadeUp_.6s_ease_both] [animation-delay:150ms]
+                  bg-black/35 border border-white/15 backdrop-blur-md">
+        <div class="flex items-center gap-2 text-sm font-extrabold">
+          <span class="material-symbols-outlined text-[18px]">groups</span>
+          200+ Volunteers
+        </div>
+        <p class="text-xs text-white/75 mt-1">Unity • Leadership • Discipline</p>
+      </div>
+    </div>
+
+    <div class="relative z-10 max-w-5xl px-4 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-white text-xs font-black uppercase tracking-widest mb-6">
+        <span class="material-symbols-outlined text-[18px]">verified_user</span>
+        Official Student Volunteer Unit
+      </div>
+
+      <h1 class="text-white text-4xl md:text-6xl font-black leading-tight tracking-tight mb-6">
+        NOT ME, — <span class="text-white" style="text-shadow:0 0 22px rgba(239,68,68,.35)">BUT YOU.</span>
+      </h1>
+
+      <p class="text-white/90 text-lg md:text-xl font-medium mb-10 max-w-2xl mx-auto leading-relaxed">
+        Empowering youth through leadership, discipline, and selfless community service.
+        Join the nation's largest student volunteer organization today.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <a href="member.html"
+   onclick="joinFromClubPage(
+     'NSS CLUB',
+     'NOT ME, BUT YOU',
+     'images/nss.jpeg'
+   )"
+   class="w-full sm:w-auto bg-primary text-white text-base font-extrabold px-9 py-4 rounded-2xl
+          hover:scale-105 transition-transform shadow-xl shadow-primary/25">
+  Membership
+</a>
+
+        <a href="club.html"
+           class="w-full sm:w-auto bg-white/10 backdrop-blur-md text-white border border-white/25 text-base font-extrabold px-9 py-4 rounded-2xl
+                  hover:bg-white/15 transition-all">
+          Back to Clubs
+        </a>
+      </div>
+
+     
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="pt-20 pb-10 px-4 bg-background-light/70 dark:bg-background-dark" id="about">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
+      <div class="order-2 lg:order-1">
+        <div class="premium-card rounded-3xl overflow-hidden bg-white/70 dark:bg-white/5">
+          <div class="p-3">
+            <img alt="Students learning leadership skills"
+              class="w-full h-auto object-contain rounded-2xl"
+              src="images/nsssideimg.png"/>
+          </div>
+        </div>
+
+       
+      </div>
+
+      <div class="order-1 lg:order-2 space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest rounded-full border border-primary/15">
+          <span class="material-symbols-outlined text-[18px]">info</span>
+          About Us
+        </div>
+
+        <h2 class="text-3xl md:text-4xl font-black text-[#0F172A] dark:text-white">
+         Empowering Youth Through Service
+        </h2>
+
+       
+        <div class="soft-divider"></div>
+
+        <div class="space-y-4">
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">campaign</span>
+              <h3 class="font-black text-lg dark:text-white">Awareness & Outreach</h3>
+            </div>
+            <p class="text-slate-700/90 dark:text-slate-300 mt-2">
+              Health awareness, literacy support, and community programs — designed to create real impact.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">eco</span>
+              <h3 class="font-black text-lg dark:text-white">Environment Initiatives</h3>
+            </div>
+            <p class="text-slate-700/90 dark:text-slate-300 mt-2">
+              Plantation drives, cleanliness movements, and sustainability campaigns across campus and local areas.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">school</span>
+              <h3 class="font-black text-lg dark:text-white">Leadership & Training</h3>
+            </div>
+            <p class="text-slate-700/90 dark:text-slate-300 mt-2">
+              Camps and workshops that build teamwork, empathy, confidence, and responsibility.
+            </p>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    <div class="mt-4 mb-1 px-4">
+  <p class="text-gray-600 dark:text-gray-300 text-base md:text-lg leading-relaxed text-left">
+    The National Service Scheme (NSS) encourages students to participate in community service and social development activities. 
+    The National Service Scheme (NSS) was established in 1969.
+    It builds leadership, teamwork, and a sense of responsibility among youth. 
+    Our motto is "Not Me But-But You".
+    NSS helps shape compassionate individuals committed to making a positive impact on society.
+  </p>
+</div>
+
+  </section>
+
+  <!-- Club Members -->
+  <section class="pt-2 pb-10 px-4 bg-background-light/70 dark:bg-background-dark" id="club-members">
+    <div class="max-w-7xl mx-auto mb-10">
+      <h2 class="text-3xl md:text-4xl font-black dark:text-white">Club Members</h2>
+      <p class="text-slate-700/90 dark:text-slate-300 mt-2">The dedicated team driving our mission forward.</p>
+    </div>
+
+    <div class="max-w-7xl mx-auto overflow-x-auto pb-8">
+      <div class="flex gap-6 min-w-max">
+        <!-- Replace images as needed -->
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(239,68,68,.22), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Leader"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aditya Sharma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Leader</p>
+         
+        </div>
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(239,68,68,.22), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Chapter President"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aditya Sharma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">CO-Leader</p>
+         
+        </div>
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(239,68,68,.22), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Coordinator"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aditya Sharma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Core Team</p>
+         
+        </div>
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(239,68,68,.22), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Volunteer Lead"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aditya Sharma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Core Team</p>
+         
+        </div>
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(239,68,68,.22), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Mentor"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aditya Sharma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Core Team</p>
+         
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- News -->
+<section class="py-2 px-4 bg-background-light dark:bg-background-dark/50" id="news-updates">
+  <div class="max-w-7xl mx-auto text-center mb-14">
+      
+      <h2 class="text-3xl md:text-4xl font-black mb-4 dark:text-white">
+        News & Updates
+      </h2>
+
+      <p class="text-slate-700/90 dark:text-slate-300 max-w-2xl mx-auto">
+        Stay informed about our latest announcements, organizational changes, and upcoming initiatives.
+      </p>
+
+  </div>
+
+
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="premium-card bg-white/70 dark:bg-surface-dark rounded-3xl overflow-hidden">
+        <div class="h-56 overflow-hidden">
+          <img src="member/award.jpg" alt="NSS Achievement"
+               class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="p-6">
+          <span class="inline-block bg-primary/10 text-primary border border-primary/20 text-xs font-black px-3 py-1 rounded-lg mb-3">
+            ACHIEVEMENT
+          </span>
+          <h3 class="text-xl font-black text-[#0F172A] dark:text-white leading-snug mb-3">
+            NSS Unit Receives National Excellence Award 2024
+          </h3>
+          <p class="text-slate-700/90 dark:text-slate-300 text-sm leading-relaxed">
+            The NSS chapter was honored for its outstanding contribution in rural literacy,
+            health awareness campaigns, and community development initiatives across the region.
+          </p>
+        </div>
+      </div>
+
+      <div class="premium-card bg-white/70 dark:bg-surface-dark rounded-3xl overflow-hidden">
+        <div class="h-56 overflow-hidden">
+          <img src="member/cleanliness.jpg" alt="NSS Cleanliness Drive"
+               class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="p-6">
+          <span class="inline-block bg-primary/10 text-primary border border-primary/20 text-xs font-black px-3 py-1 rounded-lg mb-3">
+            BREAKING UPDATE
+          </span>
+          <h3 class="text-xl font-black text-[#0F172A] dark:text-white leading-snug mb-3">
+            NSS Volunteers Lead Massive Cleanliness Drive Across Campus
+          </h3>
+          <p class="text-slate-700/90 dark:text-slate-300 text-sm leading-relaxed">
+            Over 250 student volunteers participated in the Swachh Bharat initiative,
+            collecting more than 300kg of waste and spreading awareness about environmental responsibility.
+          </p>
+        </div>
+      </div>
+
+      <div class="premium-card bg-white/70 dark:bg-surface-dark rounded-3xl overflow-hidden">
+        <div class="h-56 overflow-hidden">
+          <img src="member/donate.jpg" alt="Winter Relief Campaign"
+               class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="p-6">
+          <span class="inline-block bg-primary/10 text-primary border border-primary/20 text-xs font-black px-3 py-1 rounded-lg mb-3">
+            UPCOMING EVENT
+          </span>
+          <h3 class="text-xl font-black text-[#0F172A] dark:text-white leading-snug mb-3">
+            Winter Relief Campaign to Support 1,000 Families
+          </h3>
+          <p class="text-slate-700/90 dark:text-slate-300 text-sm leading-relaxed">
+            Registration is now open for volunteers to distribute blankets and essential
+            supplies to underprivileged communities during this winter outreach program.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Major Camps -->
+  <section class="py-20 px-4 bg-background-light/70 dark:bg-[#121622]" id="camps">
+    <div class="max-w-6xl mx-auto px-2 md:px-6">
+      <div class="text-center mb-12">
+       
+        <h2 class="text-3xl md:text-4xl font-black text-[#0F172A] dark:text-white">
+          Major Camps
+        </h2>
+        <p class="text-slate-700/90 dark:text-slate-300 mt-3 max-w-2xl mx-auto">
+          Signature camps that build leadership, discipline, and service mindset.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+    <h3 class="text-lg font-black text-primary dark:text-red-200 mb-3">
+      Special 7-Day Camp
+    </h3>
+    <p class="text-slate-700/90 dark:text-slate-300">
+      Intensive rural development camp focusing on community service, cleanliness drives, and awareness programs.
+    </p>
+  </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-red-200 mb-3">National Integration Camp</h3>
+          <p class="text-slate-700/90 dark:text-slate-300">
+            Promotes national unity and cultural exchange among NSS volunteers from different states.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-red-200 mb-3">Adventure Camp</h3>
+          <p class="text-slate-700/90 dark:text-slate-300">
+            Encourages leadership, teamwork, and confidence through trekking and outdoor activities.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-red-200 mb-3">Republic Day Parade Camp</h3>
+          <p class="text-slate-700/90 dark:text-slate-300">
+            Selected volunteers participate in national-level parade training and representation.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-red-200 mb-3">Rural Development Camp</h3>
+          <p class="text-slate-700/90 dark:text-slate-300">
+            Focused on village upliftment through literacy programs, sanitation drives, and social awareness.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-red-200 mb-3">Disaster Management Camp</h3>
+          <p class="text-slate-700/90 dark:text-slate-300">
+            Provides training in emergency response, first aid, and disaster preparedness.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact -->
+  <section class="py-10 md:py-10 text-white" id="impact"
+           style="background: linear-gradient(135deg, #DC2626, #0B0D12);">
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl font-black mb-2">200+</div>
+        <div class="font-black uppercase tracking-widest text-sm opacity-80">Active Volunteers</div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl font-black mb-2">10+</div>
+        <div class="font-black uppercase tracking-widest text-sm opacity-80">Camps</div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl font-black mb-2">50+</div>
+        <div class="font-black uppercase tracking-widest text-sm opacity-80">Activities</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Posted Events -->
+  <section class="py-20 px-4 bg-background-light/70 dark:bg-background-dark" id="news">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-black dark:text-white">Posted Events</h2>
+          <p class="text-slate-700/90 dark:text-slate-300 mt-2">Catch up with our most recent activities and upcoming programs.</p>
+        </div>
+        <a class="text-primary font-black flex items-center gap-2 hover:underline" href="events.html">
+          View All Activities <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+      </div>
+
+      <div id="postedEventsGrid" class="grid md:grid-cols-3 gap-8"></div>
+      <p id="postedEventsStatus" class="text-slate-700/90 dark:text-slate-300 mt-4">Loading events...</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-background-light/70 dark:bg-background-dark/80 pt-16 pb-8 border-t border-red-100/80 dark:border-white/5">
+  <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-12 mb-12">
+    <div class="col-span-1 md:col-span-1">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="text-primary">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path clip-rule="evenodd" d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z" fill="currentColor" fill-rule="evenodd"></path>
+          </svg>
+        </div>
+        <h1 class="text-lg font-black tracking-tight dark:text-white">NSS / NCC ORG</h1>
+      </div>
+      <p class="text-slate-700/90 dark:text-slate-300 text-sm leading-relaxed mb-6">
+        Developing leadership and character through discipline and community service. Join us in our mission to serve the nation.
+      </p>
+      <div class="flex gap-4">
+        <a class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors" href="#">
+          <span class="material-symbols-outlined text-sm">public</span>
+        </a>
+        <a class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors" href="#">
+          <span class="material-symbols-outlined text-sm">alternate_email</span>
+        </a>
+        <a class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors" href="#">
+          <span class="material-symbols-outlined text-sm">share</span>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <h5 class="font-black mb-6 dark:text-white uppercase tracking-wider text-xs">Quick Links</h5>
+      <ul class="space-y-4 text-sm text-slate-700/90 dark:text-slate-300">
+        <li><a class="hover:text-primary transition-colors" href="#">Join Organization</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Our History</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Volunteer Portal</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Activity Reports</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h5 class="font-black mb-6 dark:text-white uppercase tracking-wider text-xs">Resources</h5>
+      <ul class="space-y-4 text-sm text-slate-700/90 dark:text-slate-300">
+        <li><a class="hover:text-primary transition-colors" href="#">Member Guidelines</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Uniform Code</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Training Manuals</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Event Calendar</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h5 class="font-black mb-6 dark:text-white uppercase tracking-wider text-xs">Contact Information</h5>
+      <ul class="space-y-4 text-sm text-slate-700/90 dark:text-slate-300">
+        <li class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-sm mt-0.5">location_on</span>
+          <span>Student Activity Center,<br/>University Main Campus, Delhi</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary text-sm">call</span>
+          <span>+91 11 2345 6789</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary text-sm">mail</span>
+          <span>contact@nss-ncc-org.edu</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 pt-8 border-t border-red-100/80 dark:border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-400">
+    <p>© 2026 National Student Organization. All Rights Reserved.</p>
+    <div class="flex gap-6">
+      <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+      <a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ✅ AWS events (UNCHANGED) -->
+<script>
+  const EVENTS_API_URL =
+    "https://hurh2f5nm1.execute-api.us-east-1.amazonaws.com/poster?bucket=nssgnccollegeawsbucket";
+
+  function formatDate(isoDate) {
+    if (!isoDate) return "";
+    const d = new Date(isoDate);
+    if (isNaN(d.getTime())) return isoDate;
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function safeText(v){
+    return (v ?? "")
+      .toString()
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function renderPostedEvents(events) {
+    const grid = document.getElementById("postedEventsGrid");
+    const status = document.getElementById("postedEventsStatus");
+
+    if (!events || events.length === 0) {
+      grid.innerHTML = "";
+      status.innerText = "No events posted yet.";
+      status.style.display = "block";
+      return;
+    }
+
+    status.style.display = "none";
+
+    grid.innerHTML = events.map(ev => `
+      <div class="premium-card rounded-3xl overflow-hidden bg-white/70 dark:bg-white/5">
+        <div class="h-56 overflow-hidden bg-white/70 dark:bg-white/5">
+          <img
+            src="${safeText(ev.ImageURL)}"
+            alt="${safeText(ev.ProductName || "Event Poster")}"
+            class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
+            loading="lazy"
+          />
+        </div>
+        <div class="p-6">
+          <div class="flex items-center gap-2 text-[11px] font-black text-slate-700/80 dark:text-slate-300/70 mb-3">
+            <span class="bg-primary/10 text-primary px-2.5 py-1 rounded-full border border-primary/15">${safeText(formatDate(ev.EventDate))}</span>
+            <span class="px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10">${safeText((ev.Category || "EVENT").toUpperCase())}</span>
+          </div>
+          <h4 class="text-xl font-black mb-2 hover:text-primary transition-colors text-[#0F172A] dark:text-white leading-tight">
+            ${safeText(ev.ProductName || "New Event")}
+          </h4>
+          <a href="events.html" class="inline-flex items-center gap-2 text-primary font-black text-sm hover:underline">
+            See details <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadPostedEvents() {
+    try {
+      const res = await fetch(EVENTS_API_URL);
+      if (!res.ok) throw new Error("API error: " + res.status);
+      const data = await res.json();
+      renderPostedEvents((data || []).slice(0, 6));
+    } catch (err) {
+      console.error(err);
+      const st = document.getElementById("postedEventsStatus");
+      st.innerText = "Failed to load events. Check API URL / CORS / Lambda.";
+      st.style.display = "block";
+    }
+  }
+
+  loadPostedEvents();
+</script>
+
+<!-- ✅ Theme Toggle -->
+<script>
+  (function () {
+    const STORAGE_KEY = "site_theme";
+    const root = document.documentElement;
+
+    const btn = document.getElementById("themeToggleBtn");
+    const label = document.getElementById("themeLabel");
+    const icon = document.getElementById("themeIcon");
+
+    function setButton(theme){
+      const isDark = theme === "dark";
+      if (label) label.textContent = isDark ? "Light Mode" : "Dark Mode";
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+
+    function applyTheme(theme){
+      root.classList.toggle("dark", theme === "dark");
+      setButton(theme);
+    }
+
+    function getSavedTheme(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function saveTheme(theme){
+      localStorage.setItem(STORAGE_KEY, theme);
+    }
+
+    const initial = getSavedTheme();
+    applyTheme(initial);
+
+    btn.addEventListener("click", function(){
+      const next = root.classList.contains("dark") ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  })();
+</script>
+
+<script>
+  function joinFromClubPage(clubName, motto, imageUrl) {
+
+    localStorage.setItem("selectedClub", clubName);
+
+    const clubs = JSON.parse(localStorage.getItem("myClubs") || "[]");
+
+    const exists = clubs.some(c =>
+      (c.clubName || "").toLowerCase() === clubName.toLowerCase()
+    );
+
+    if (!exists) {
+      clubs.push({
+        clubName: clubName,
+        motto: motto,
+        image: imageUrl,   // ✅ new
+        joinedAt: new Date().toISOString()
+      });
+
+      localStorage.setItem("myClubs", JSON.stringify(clubs));
+    }
+  }
+</script>
+
+</body>
+</html>

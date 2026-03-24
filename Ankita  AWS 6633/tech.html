@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Tech Club - Build • Innovate • Inspire</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <!-- ✅ Dark Silver + Neon Theme (KEEPING SAME STRUCTURE) -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            /* ✅ Neon + Dark Silver */
+            "primary": "#22D3EE",        /* neon cyan */
+            "primary-2": "#7DD3FC",      /* neon soft */
+            "primary-soft": "#A5F3FC",   /* glow */
+
+            "silver": "#94A3B8",
+            "silver-light": "#CBD5E1",
+            "silver-dark": "#64748B",
+
+            /* ✅ Light/Dark backgrounds */
+            "ink": "#0B1220",
+            "background-light": "#F6F8FC",
+            "background-dark": "#050816",
+            "surface-dark": "#0B1220",
+          },
+          fontFamily: { "display": ["Public Sans", "sans-serif"] },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Public Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+
+    @keyframes fadeUp { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+    /* ✅ Glass (Light vs Dark) */
+    .glass{
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, .26);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, .08), 0 10px 18px rgba(2, 6, 23, .06);
+    }
+    html.dark .glass{
+      background: rgba(11, 18, 32, .62);
+      border: 1px solid rgba(34, 211, 238, .18);
+      box-shadow: 0 18px 44px rgba(0,0,0,.42);
+    }
+
+    /* ✅ Premium Card + Neon glow */
+    .premium-card{
+      position: relative;
+      isolation: isolate;
+      border: 1px solid rgba(148, 163, 184, .22);
+      box-shadow: 0 16px 36px rgba(2, 6, 23, .08), 0 10px 18px rgba(2, 6, 23, .06);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    html.dark .premium-card{
+      box-shadow: 0 18px 54px rgba(2, 6, 23, .38);
+    }
+
+    .premium-card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      border-radius: inherit;
+      background:
+        radial-gradient(680px circle at 10% -10%, rgba(34, 211, 238, .22), transparent 45%),
+        radial-gradient(760px circle at 95% 10%, rgba(125, 211, 252, .16), transparent 55%),
+        radial-gradient(720px circle at 50% 120%, rgba(148, 163, 184, .14), transparent 55%);
+      opacity: .95;
+      z-index: -1;
+    }
+
+    .premium-card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(34, 211, 238, .42);
+      box-shadow: 0 22px 54px rgba(34, 211, 238, .14), 0 16px 28px rgba(2, 6, 23, .10);
+    }
+    html.dark .premium-card:hover{
+      box-shadow: 0 26px 70px rgba(34, 211, 238, .18), 0 18px 34px rgba(2, 6, 23, .30);
+    }
+
+    .soft-divider{
+      background: linear-gradient(90deg, transparent, rgba(148,163,184,.45), transparent);
+      height: 1px;
+    }
+  </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-[#0B1220] dark:text-[#E2E8F0] transition-colors duration-300">
+
+  <!-- Ambient glows -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full blur-[110px]"
+         style="background: radial-gradient(circle, rgba(34,211,238,.18), transparent 70%);"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[820px] rounded-full blur-[130px]"
+         style="background: radial-gradient(circle, rgba(148,163,184,.14), transparent 70%);"></div>
+    <div class="absolute -bottom-40 -left-40 w-[520px] h-[520px] rounded-full blur-[120px]"
+         style="background: radial-gradient(circle, rgba(125,211,252,.14), transparent 70%);"></div>
+  </div>
+
+<header class="sticky top-0 z-50 border-b border-slate-200/70 dark:border-white/5 bg-white/75 dark:bg-[#0B1220]/75 backdrop-blur-md">
+  <div class="w-full px-6 lg:px-12 h-20 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl overflow-hidden ring-1 ring-black/5 dark:ring-white/10 bg-white/70 dark:bg-white/5">
+        <!-- ✅ Tech logo -->
+        <img src="images/tech.png"
+             alt="Tech Club Logo"
+             class="w-full h-full object-cover">
+      </div>
+      <div class="leading-tight">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-gray-600 dark:text-gray-300/70 font-black">Build • Innovate • Inspire</p>
+        <span class="text-2xl md:text-3xl font-black tracking-tight text-ink dark:text-white">TECH CLUB</span>
+      </div>
+    </div>
+
+    <button id="themeToggleBtn"
+      class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-[#050816] font-extrabold shadow-lg shadow-primary/20
+             hover:brightness-110 active:scale-95 transition
+             dark:bg-primary-2 dark:hover:bg-primary"
+      type="button">
+      <span class="material-symbols-outlined text-[18px]" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Hero (same structure) -->
+  <section class="relative w-full min-h-[640px] flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-cover bg-center"
+         style="background-image:
+           linear-gradient(rgba(0, 0, 0, 0.20), rgba(0, 0, 0, 0.86)),
+           url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=2200&q=80');"></div>
+
+   
+      <div class="absolute bottom-24 right-6 md:right-16 rounded-2xl px-4 py-3 text-white/95 animate-[fadeUp_.6s_ease_both] [animation-delay:150ms]
+                  bg-[#0B1220]/35 border border-white/15 backdrop-blur-md">
+        <div class="flex items-center gap-2 text-sm font-extrabold">
+          <span class="material-symbols-outlined text-[18px]">groups</span>
+          200+ Members
+        </div>
+        <p class="text-xs text-white/75 mt-1">Learn • Build • Grow</p>
+      </div>
+    </div>
+
+    <div class="relative z-10 max-w-5xl px-4 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-white text-xs font-black uppercase tracking-widest mb-6">
+        <span class="material-symbols-outlined text-[18px]">verified_user</span>
+        Official Student Tech Community
+      </div>
+
+      <h1 class="text-white text-4xl md:text-6xl font-black leading-tight tracking-tight mb-6">
+        THINK DIGITAL, — <span class="text-white" style="text-shadow:0 0 22px rgba(34,211,238,.35)">BUILD SMART.</span>
+      </h1>
+
+      <p class="text-white/90 text-lg md:text-xl font-medium mb-10 max-w-2xl mx-auto leading-relaxed">
+        Empowering students through coding, collaboration, and innovation. Join workshops, hackathons, and build real projects.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="member.html"
+   onclick="joinFromClubPage(
+     'TECH CLUB',
+     'THINK DIGITAL,BUILD SMART',
+     'images/tech.png'
+   )"
+   class="w-full sm:w-auto bg-primary text-white text-base font-extrabold px-9 py-4 rounded-2xl
+          hover:scale-105 transition-transform shadow-xl shadow-primary/25">
+  Membership
+</a>
+
+
+        <a href="club.html"
+           class="w-full sm:w-auto bg-white/10 backdrop-blur-md text-white border border-white/25 text-base font-extrabold px-9 py-4 rounded-2xl
+                  hover:bg-white/15 transition-all">
+          Back to Clubs
+        </a>
+      </div>
+
+      
+    </div>
+  </section>
+
+  <!-- About (same structure) -->
+  <section class="pt-20 pb-10 px-4 bg-background-light dark:bg-background-dark" id="about">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
+      <div class="order-2 lg:order-1">
+        <div class="premium-card rounded-3xl overflow-hidden bg-white/70 dark:bg-white/5">
+          <div class="p-3">
+            <img alt="Students building projects"
+              class="w-full h-auto object-contain rounded-2xl"
+              src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1600&q=80"/>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass rounded-2xl px-4 py-4 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">rocket_launch</span>
+            <div>
+              <div class="font-black dark:text-white">Build</div>
+              <div class="text-xs text-gray-600 dark:text-gray-400">Project sprints</div>
+            </div>
+          </div>
+          <div class="glass rounded-2xl px-4 py-4 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">hub</span>
+            <div>
+              <div class="font-black dark:text-white">Collaborate</div>
+              <div class="text-xs text-gray-600 dark:text-gray-400">Team learning</div>
+            </div>
+          </div>
+          <div class="glass rounded-2xl px-4 py-4 flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">school</span>
+            <div>
+              <div class="font-black dark:text-white">Learn</div>
+              <div class="text-xs text-gray-600 dark:text-gray-400">Workshops</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-1 lg:order-2 space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest rounded-full border border-primary/15">
+          <span class="material-symbols-outlined text-[18px]">info</span>
+          About Us
+        </div>
+
+        <h2 class="text-3xl md:text-4xl font-black text-ink dark:text-white">
+          Makers, Builders & Innovators
+        </h2>
+
+        <p class="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">
+          Tech Club is a student community focused on coding, innovation, and real-world problem solving.
+          We run workshops, hack nights, and project sprints to help you build skills and portfolios.
+        </p>
+
+        <div class="soft-divider"></div>
+
+        <div class="space-y-4">
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">terminal</span>
+              <h3 class="font-black text-lg dark:text-white">Workshops & Skill-Building</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 mt-2">
+              Web dev, cloud (AWS), AI basics, Git, and deployment—hands-on sessions with mentors.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">code</span>
+              <h3 class="font-black text-lg dark:text-white">Projects & Code Reviews</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 mt-2">
+              Build real projects with structured teamwork, code reviews, and best practices.
+            </p>
+          </div>
+
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-primary">emoji_objects</span>
+              <h3 class="font-black text-lg dark:text-white">Hackathons & Innovation</h3>
+            </div>
+            <p class="text-gray-700 dark:text-gray-300 mt-2">
+              Hack nights, speaker sessions, and demo days to showcase ideas and learn industry trends.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Club Members (same structure) -->
+  <section class="pt-10 pb-20 px-4 bg-background-light dark:bg-background-dark" id="club-members">
+    <div class="max-w-7xl mx-auto mb-10">
+      <h2 class="text-3xl md:text-4xl font-black dark:text-white">Club Members</h2>
+      <p class="text-gray-700 dark:text-gray-300 mt-2">The dedicated team driving our tech community forward.</p>
+    </div>
+
+    <div class="max-w-7xl mx-auto overflow-x-auto pb-8">
+      <div class="flex gap-6 min-w-max">
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(34,211,238,.20), transparent 65%);"></div>
+            <img src="images/leader2.jpg" alt="Tech Lead"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aditi Sharma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Tech Leader</p>
+          
+        </div>
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(34,211,238,.20), transparent 65%);"></div>
+            <img src="images/leader2.jpg" alt="Coordinator"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Aarohi Patil</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Coordinator</p>
+          
+        </div>
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(34,211,238,.20), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Cloud Lead"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Rohan Mehta</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Cloud Leader</p>
+          
+        </div>
+
+
+        <div class="w-72 premium-card rounded-3xl bg-white/70 dark:bg-white/5 p-6 text-center">
+          <div class="relative w-44 h-44 mx-auto">
+            <div class="absolute inset-0 rounded-full blur-2xl" style="background:radial-gradient(circle, rgba(34,211,238,.20), transparent 65%);"></div>
+            <img src="images/leader1.jpg" alt="Volunteer Lead"
+              class="relative w-44 h-44 rounded-full mx-auto object-cover border-4 border-primary/10 shadow-lg"/>
+          </div>
+          <h4 class="font-black text-xl mt-10 dark:text-white">Kunal Verma</h4>
+          <p class="text-primary text-xl font-bold mt-1 tracking-wide">Community Lead</p>
+          
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- News (same structure) -->
+  <section class="py-2 px-4 bg-background-light dark:bg-background-dark/50" id="news-updates">
+    <div class="max-w-7xl mx-auto text-center mb-14">
+      
+      <h2 class="text-3xl md:text-4xl font-black mb-4 dark:text-white">
+        News & Updates
+      </h2>
+      <p class="text-gray-700 dark:text-gray-300 max-w-2xl mx-auto">
+        Stay informed about our latest announcements, workshops, and upcoming initiatives.
+      </p>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="premium-card bg-white/70 dark:bg-surface-dark rounded-3xl overflow-hidden">
+        <div class="h-56 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1600&q=80" alt="Hackathon win"
+               class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="p-6">
+          <span class="inline-block bg-primary/10 text-primary border border-primary/20 text-xs font-black px-3 py-1 rounded-lg mb-3">
+            ACHIEVEMENT
+          </span>
+          <h3 class="text-xl font-black text-ink dark:text-white leading-snug mb-3">
+            Tech Club Wins Inter-College Hackathon 2024
+          </h3>
+          <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+            Our team secured top honors for building an innovative solution focused on automation, UX,
+            and scalable cloud deployment.
+          </p>
+        </div>
+      </div>
+
+      <div class="premium-card bg-white/70 dark:bg-surface-dark rounded-3xl overflow-hidden">
+        <div class="h-56 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1523475472560-d2df97ec485c?auto=format&fit=crop&w=1600&q=80" alt="AWS workshop"
+               class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="p-6">
+          <span class="inline-block bg-primary/10 text-primary border border-primary/20 text-xs font-black px-3 py-1 rounded-lg mb-3">
+            BREAKING UPDATE
+          </span>
+          <h3 class="text-xl font-black text-ink dark:text-white leading-snug mb-3">
+            New AWS + Cloud Workshop Series Starts This Week
+          </h3>
+          <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+            Hands-on sessions covering S3, Lambda, DynamoDB, deployment, and security best practices for real projects.
+          </p>
+        </div>
+      </div>
+
+      <div class="premium-card bg-white/70 dark:bg-surface-dark rounded-3xl overflow-hidden">
+        <div class="h-56 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1600&q=80" alt="Build sprint"
+               class="w-full h-full object-cover hover:scale-110 transition-transform duration-500">
+        </div>
+        <div class="p-6">
+          <span class="inline-block bg-primary/10 text-primary border border-primary/20 text-xs font-black px-3 py-1 rounded-lg mb-3">
+            UPCOMING EVENT
+          </span>
+          <h3 class="text-xl font-black text-ink dark:text-white leading-snug mb-3">
+            24-Hour Build Sprint: Open Registration Now
+          </h3>
+          <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+            Form teams, pick a problem statement, and build a working prototype with mentorship, demos, and prizes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Major Programs (same structure) -->
+  <section class="py-20 px-4 bg-background-light dark:bg-[#0B1220]" id="camps">
+     <div class="max-w-6xl mx-auto px-2 md:px-6">
+      <div class="text-center mb-12">
+       
+        <h2 class="text-3xl md:text-4xl font-black text-[#0F172A] dark:text-white">
+          Major Programs
+        </h2>
+        <p class="text-gray-700 dark:text-gray-300 mt-3 max-w-2xl mx-auto">
+          Signature programs that build skills, teamwork, and innovation mindset.
+        </p>
+      </div>
+
+     <div class="grid md:grid-cols-3 gap-8">
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+  <h3 class="text-lg font-black text-primary-2 dark:text-primary-soft mb-3 inline-flex items-center gap-2">
+    
+    7 Day Project-Sprint
+  </h3>
+
+  <p class="text-purple-900/75 dark:text-purple-100/75">
+   Intensive build week focusing on real-world problem statements, teamwork, code reviews, and demo day.
+  </p>
+</div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-primary-2 mb-3">Cloud Bootcamp</h3>
+          <p class="text-gray-700 dark:text-gray-300">
+            Learn AWS essentials: S3, Lambda, API Gateway, and deployment patterns for modern apps.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-primary-2 mb-3">Hackathon Bootcamp</h3>
+          <p class="text-gray-700 dark:text-gray-300">
+            Learn pitching, rapid prototyping, teamwork, and shipping an MVP quickly.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-primary-2 mb-3">Open Source Week</h3>
+          <p class="text-gray-700 dark:text-gray-300">
+            Contribute to open-source, learn Git workflows, issues/PRs, and collaboration practices.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-primary-2 mb-3">UI/UX Design Jam</h3>
+          <p class="text-gray-700 dark:text-gray-300">
+            Design challenges, prototyping, and improving product experience with modern UI patterns.
+          </p>
+        </div>
+
+        <div class="premium-card bg-white/70 dark:bg-white/5 rounded-3xl overflow-hidden p-6">
+          <h3 class="text-lg font-black text-primary dark:text-primary-2 mb-3">Cyber Safety Session</h3>
+          <p class="text-gray-700 dark:text-gray-300">
+            Learn safe coding practices, basic security hygiene, and protecting user data.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact (same structure) -->
+  <section class="py-10 md:py-10 bg-primary text-[#050816]" id="impact">
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl font-black mb-2">200+</div>
+        <div class="font-black uppercase tracking-widest text-sm opacity-80">Active Members</div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl font-black mb-2">10+</div>
+        <div class="font-black uppercase tracking-widest text-sm opacity-80">Workshops</div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-6xl md:text-7xl font-black mb-2">50+</div>
+        <div class="font-black uppercase tracking-widest text-sm opacity-80">Projects</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Posted Events (AWS fetch same, same structure) -->
+  <section class="py-20 px-4 bg-background-light dark:bg-background-dark" id="news">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-black dark:text-white">Posted Events</h2>
+          <p class="text-gray-700 dark:text-gray-300 mt-2">Catch up with our most recent activities and upcoming programs.</p>
+        </div>
+        <a class="text-primary font-black flex items-center gap-2 hover:underline" href="events.html">
+          View All Activities <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+      </div>
+
+      <div id="postedEventsGrid" class="grid md:grid-cols-3 gap-8"></div>
+      <p id="postedEventsStatus" class="text-gray-700 dark:text-gray-300 mt-4">Loading events...</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-background-light dark:bg-background-dark/80 pt-16 pb-8 border-t border-slate-200/70 dark:border-white/5">
+  <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-4 gap-12 mb-12">
+    <div class="col-span-1 md:col-span-1">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="text-primary">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path clip-rule="evenodd" d="M24 0.757355L47.2426 24L24 47.2426L0.757355 24L24 0.757355ZM21 35.7574V12.2426L9.24264 24L21 35.7574Z" fill="currentColor" fill-rule="evenodd"></path>
+          </svg>
+        </div>
+        <h1 class="text-lg font-black tracking-tight dark:text-white">TECH CLUB</h1>
+      </div>
+      <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-6">
+        Building skills and real projects through workshops, mentorship, and community. Join us to learn, build, and ship.
+      </p>
+      <div class="flex gap-4">
+        <a class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-[#050816] transition-colors" href="#">
+          <span class="material-symbols-outlined text-sm">public</span>
+        </a>
+        <a class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-[#050816] transition-colors" href="#">
+          <span class="material-symbols-outlined text-sm">alternate_email</span>
+        </a>
+        <a class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-[#050816] transition-colors" href="#">
+          <span class="material-symbols-outlined text-sm">share</span>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <h5 class="font-black mb-6 dark:text-white uppercase tracking-wider text-xs">Quick Links</h5>
+      <ul class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
+        <li><a class="hover:text-primary transition-colors" href="#">Join Club</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Our Community</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Volunteer Portal</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Project Showcase</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h5 class="font-black mb-6 dark:text-white uppercase tracking-wider text-xs">Resources</h5>
+      <ul class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
+        <li><a class="hover:text-primary transition-colors" href="#">Member Guidelines</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Learning Tracks</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Docs & Guides</a></li>
+        <li><a class="hover:text-primary transition-colors" href="#">Event Calendar</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h5 class="font-black mb-6 dark:text-white uppercase tracking-wider text-xs">Contact Information</h5>
+      <ul class="space-y-4 text-sm text-gray-700 dark:text-gray-300">
+        <li class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-sm mt-0.5">location_on</span>
+          <span>Student Activity Center,<br/>University Main Campus, Delhi</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary text-sm">call</span>
+          <span>+91 11 2345 6789</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-primary text-sm">mail</span>
+          <span>contact@techclub.edu</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 pt-8 border-t border-slate-200/70 dark:border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold text-gray-600 dark:text-gray-400">
+    <p>© 2026 Tech Club. All Rights Reserved.</p>
+    <div class="flex gap-6">
+      <a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+      <a class="hover:text-primary transition-colors" href="#">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ✅ AWS events (UNCHANGED) -->
+<script>
+  const EVENTS_API_URL =
+    "https://hurh2f5nm1.execute-api.us-east-1.amazonaws.com/poster?bucket=techgnccollegeawsbucket";
+
+  function formatDate(isoDate) {
+    if (!isoDate) return "";
+    const d = new Date(isoDate);
+    if (isNaN(d.getTime())) return isoDate;
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function safeText(v){
+    return (v ?? "")
+      .toString()
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function renderPostedEvents(events) {
+    const grid = document.getElementById("postedEventsGrid");
+    const status = document.getElementById("postedEventsStatus");
+
+    if (!events || events.length === 0) {
+      grid.innerHTML = "";
+      status.innerText = "No events posted yet.";
+      status.style.display = "block";
+      return;
+    }
+
+    status.style.display = "none";
+
+    grid.innerHTML = events.map(ev => `
+      <div class="premium-card rounded-3xl overflow-hidden bg-white/70 dark:bg-white/5">
+        <div class="h-56 overflow-hidden bg-white/70 dark:bg-white/5">
+          <img
+            src="${safeText(ev.ImageURL)}"
+            alt="${safeText(ev.ProductName || "Event Poster")}"
+            class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
+            loading="lazy"
+          />
+        </div>
+        <div class="p-6">
+          <div class="flex items-center gap-2 text-[11px] font-black text-gray-600 dark:text-gray-400 mb-3">
+            <span class="bg-primary/10 text-primary px-2.5 py-1 rounded-full border border-primary/15">${safeText(formatDate(ev.EventDate))}</span>
+            <span class="px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10">${safeText((ev.Category || "EVENT").toUpperCase())}</span>
+          </div>
+          <h4 class="text-xl font-black mb-2 hover:text-primary transition-colors text-ink dark:text-white leading-tight">
+            ${safeText(ev.ProductName || "New Event")}
+          </h4>
+          <a href="events.html" class="inline-flex items-center gap-2 text-primary font-black text-sm hover:underline">
+            See details <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadPostedEvents() {
+    try {
+      const res = await fetch(EVENTS_API_URL);
+      if (!res.ok) throw new Error("API error: " + res.status);
+      const data = await res.json();
+      renderPostedEvents((data || []).slice(0, 6));
+    } catch (err) {
+      console.error(err);
+      const st = document.getElementById("postedEventsStatus");
+      st.innerText = "Failed to load events. Check API URL / CORS / Lambda.";
+      st.style.display = "block";
+    }
+  }
+
+  loadPostedEvents();
+</script>
+
+<!-- ✅ Theme Toggle (UNCHANGED) -->
+<script>
+  (function () {
+    const STORAGE_KEY = "site_theme";
+    const root = document.documentElement;
+
+    const btn = document.getElementById("themeToggleBtn");
+    const label = document.getElementById("themeLabel");
+    const icon = document.getElementById("themeIcon");
+
+    function setButton(theme){
+      const isDark = theme === "dark";
+      if (label) label.textContent = isDark ? "Light Mode" : "Dark Mode";
+      if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+
+    function applyTheme(theme){
+      root.classList.toggle("dark", theme === "dark");
+      setButton(theme);
+    }
+
+    function getSavedTheme(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "dark" || saved === "light") return saved;
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function saveTheme(theme){
+      localStorage.setItem(STORAGE_KEY, theme);
+    }
+
+    const initial = getSavedTheme();
+    applyTheme(initial);
+
+    btn.addEventListener("click", function(){
+      const next = root.classList.contains("dark") ? "light" : "dark";
+      applyTheme(next);
+      saveTheme(next);
+    });
+  })();
+</script>
+
+
+
+<script>
+  function joinFromClubPage(clubName, motto, imageUrl) {
+
+    localStorage.setItem("selectedClub", clubName);
+
+    const clubs = JSON.parse(localStorage.getItem("myClubs") || "[]");
+
+    const exists = clubs.some(c =>
+      (c.clubName || "").toLowerCase() === clubName.toLowerCase()
+    );
+
+    if (!exists) {
+      clubs.push({
+        clubName: clubName,
+        motto: motto,
+        image: imageUrl,   // ✅ new
+        joinedAt: new Date().toISOString()
+      });
+
+      localStorage.setItem("myClubs", JSON.stringify(clubs));
+    }
+  }
+</script>
+
+</body>
+</html>
